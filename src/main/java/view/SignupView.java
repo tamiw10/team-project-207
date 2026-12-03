@@ -47,6 +47,7 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
           }
         });
 
+    // Action listener
     toLogin.addActionListener(
         new ActionListener() {
           public void actionPerformed(ActionEvent evt) {
