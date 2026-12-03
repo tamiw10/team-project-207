@@ -1,9 +1,12 @@
 package view;
 
+import interface_adapter.ViewManagerModel;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginState;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.login.LoginViewModelListener;
+import interface_adapter.signup.SignupViewModel;
+
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -15,6 +18,7 @@ import javax.swing.event.DocumentListener;
 public class LoginView extends JPanel implements ActionListener, LoginViewModelListener {
 
   private final LoginViewModel loginViewModel;
+  private ViewManagerModel viewManagerModel;
 
   private final JTextField usernameInputField = new JTextField(15);
   private final JLabel loginErrorField = new JLabel();
@@ -44,7 +48,9 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
           }
         });
 
-    cancel.addActionListener(this);
+    cancel.addActionListener(evt -> {
+        loginController.switchToSignUpView();
+    });
 
     usernameInputField
         .getDocument()
