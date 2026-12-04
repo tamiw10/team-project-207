@@ -47,6 +47,7 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
           }
         });
 
+    // Action listener
     toLogin.addActionListener(
         new ActionListener() {
           public void actionPerformed(ActionEvent evt) {
@@ -54,7 +55,11 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
           }
         });
 
-    cancel.addActionListener(this);
+    cancel.addActionListener(evt -> {
+        usernameInputField.setText("");
+        passwordInputField.setText("");
+        repeatPasswordInputField.setText("");
+    });
 
     addUsernameListener();
     addPasswordListener();
