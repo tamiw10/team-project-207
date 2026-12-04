@@ -5,7 +5,6 @@ import data_access.FrankfurterExchangeRateGateway;
 import data_access.JsonFileTripDataAccessObject;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
-import interface_adapter.add_expense.AddExpenseState;
 import interface_adapter.add_expense.AddExpenseViewModel;
 import interface_adapter.add_expense.LogExpenseController;
 import interface_adapter.add_expense.LogExpensePresenter;
@@ -497,30 +496,12 @@ public class AppBuilder {
 
     if (loggedInView != null) {
       topBar.setAction(
-          TopBar.Item.LOG_EXPENSE, () -> openLogExpenseForCurrentUser(logExpenseController));
+          TopBar.Item.LOG_EXPENSE,
+          () -> {
+            logExpenseController.open(loggedInViewModel.getState().getUsername());
+            showView(AddExpenseViewModel.VIEW_NAME);
+          });
     }
     return this;
-  }
-
-  private void openLogExpenseForCurrentUser(LogExpenseController logExpenseController) {
-    final String username = loggedInViewModel.getState().getUsername();
-    if (tripDataAccessObject.getCurrentTripId() == null
-        && (username == null || tripDataAccessObject.getTripsForMember(username).isEmpty())
-        && tripDataAccessObject.getTrip(SampleDataSeeder.SAMPLE_TRIP_ID) != null) {
-      tripDataAccessObject.setCurrentTripId(SampleDataSeeder.SAMPLE_TRIP_ID);
-    }
-
-    final AddExpenseState state = addExpenseViewModel.getState();
-    state.setUsername(username);
-    state.setTripOptions(List.of());
-    state.setTripId("");
-    state.setTripName("");
-    state.setExpenses(List.of());
-    state.setStatusMessage("");
-    state.setError(false);
-    state.setClearForm(false);
-    logExpenseController.selectTrip(username, "");
-    viewManagerModel.setState(AddExpenseViewModel.VIEW_NAME);
-    viewManagerModel.notifyViewChanged();
   }
 }

@@ -1,6 +1,6 @@
 # Trip Planner & Budgeter
 
-**Team name:** _(add team name)_
+**Team name:** TUT0401 - Group62
 
 ## Team Members
 
