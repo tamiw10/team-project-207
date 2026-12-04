@@ -117,7 +117,8 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     if (!displayedTrips.equals(state.getTrips())) {
       displayedTrips = state.getTrips();
       updatingPickers = true;
-      trips.setModel(new DefaultComboBoxModel<>(displayedTrips.toArray(new DailyBudgetTripOption[0])));
+      trips.setModel(new DefaultComboBoxModel<>(
+          displayedTrips.toArray(new DailyBudgetTripOption[0])));
       updatingPickers = false;
       selectTrip();
       return;
@@ -187,11 +188,16 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     summary.add(progressBar(data.getDailyProgress(), data.isDayOverBudget()));
     addSectionSpace();
     summary.add(new JLabel("Spent: " + data.getSpent()));
-    if (data.isDayOverBudget()) addWarning("Over the day's allowance by " + data.getDayOverage());
-    else summary.add(new JLabel("Left: " + data.getRemaining()));
+    if (data.isDayOverBudget()) {
+      addWarning("Over the day's allowance by " + data.getDayOverage());
+    } else {
+      summary.add(new JLabel("Left: " + data.getRemaining()));
+    }
     addSectionSpace();
     summary.add(emphasized("Spending by category"));
-    if (data.getCategoryLines().isEmpty()) summary.add(new JLabel("No expenses for this day."));
+    if (data.getCategoryLines().isEmpty()) {
+      summary.add(new JLabel("No expenses for this day."));
+    }
     for (String line : data.getCategoryLines()) {
       final JLabel category = new JLabel(line);
       category.setBorder(BorderFactory.createEmptyBorder(3, 12, 3, 0));
@@ -201,8 +207,12 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     summary.add(emphasized("Projected trip cost: " + data.getProjectedCost()
         + " of " + data.getTotalBudget()));
     summary.add(progressBar(data.getTripProgress(), data.isTripOverBudget()));
-    if (data.isTripOverBudget()) addWarning("Projected to go over the trip budget by " + data.getProjectedOverage());
-    else summary.add(new JLabel("Within the trip budget at this pace."));
+    if (data.isTripOverBudget()) {
+      addWarning("Projected to go over the trip budget by "
+          + data.getProjectedOverage());
+    } else {
+      summary.add(new JLabel("Within the trip budget at this pace."));
+    }
     refreshSummary();
   }
 

@@ -28,7 +28,17 @@ public interface LoginUserDataAccessInterface {
    */
   User get(String username);
 
+  /**
+   * Saves the username of the current user.
+   *
+   * @param name username of user
+   */
   void setCurrentUsername(String name);
 
+  /**
+   * Returns the username of the current user.
+   *
+   * @return username of current user
+   */
   String getCurrentUsername();
 }

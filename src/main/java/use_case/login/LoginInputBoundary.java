@@ -11,7 +11,7 @@ public interface LoginInputBoundary {
   void execute(LoginInputData loginInputData);
 
   /**
-   * Leaves Login view and switches to signup view
+   * Leaves Login view and switches to signup view.
    */
   void switchToSignUpView();
 }

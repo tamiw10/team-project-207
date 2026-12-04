@@ -139,7 +139,8 @@ public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
     final long earlierDays = ChronoUnit.DAYS.between(trip.getStartDate(), date);
     final BigDecimal tripDays =
         BigDecimal.valueOf(ChronoUnit.DAYS.between(trip.getStartDate(), trip.getEndDate()) + 1);
-    final BigDecimal carryOver = budget.multiply(BigDecimal.valueOf(earlierDays)).subtract(spentBefore);
+    final BigDecimal carryOver = budget.multiply(
+        BigDecimal.valueOf(earlierDays)).subtract(spentBefore);
     final BigDecimal projectedCost = spentBefore.add(spentToday).multiply(tripDays)
         .divide(BigDecimal.valueOf(earlierDays + 1), MathContext.DECIMAL128);
 

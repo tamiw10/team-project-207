@@ -10,6 +10,11 @@ public class CreateTripController {
 
   private final CreateTripInputBoundary interactor;
 
+  /**
+   * Creates a {@link CreateTripController}.
+   *
+   * @param interactor the interactor
+   */
   public CreateTripController(CreateTripInputBoundary interactor) {
     this.interactor = interactor;
   }

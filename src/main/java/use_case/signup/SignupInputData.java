@@ -7,6 +7,13 @@ public class SignupInputData {
   private final String password;
   private final String repeatPassword;
 
+  /**
+   * Creates a {@link SignupInputData}.
+   *
+   * @param username username entered by user
+   * @param password password entered by user
+   * @param repeatPassword password re-entered by user
+   */
   public SignupInputData(String username, String password, String repeatPassword) {
     this.username = username;
     this.password = password;

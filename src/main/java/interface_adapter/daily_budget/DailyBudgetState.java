@@ -81,32 +81,104 @@ public final class DailyBudgetState {
     private final boolean dayOverBudget;
     private final boolean tripOverBudget;
 
+    /**
+     * Creates and {@link BudgetSummary} of trip for Daily Budget use case.
+     *
+     * @param date date of trip that budget is for
+     * @param dailyBudget budget set for {@param date}
+     * @param allowance what is allowed to be spent
+     * @param carryOver whatever was left unspent on earlier dates minus what was overspent
+     * @param spent what was spent on {@param date}
+     * @param remaining remaining budget
+     * @param dayOverage average spent per day so far
+     * @param projectedCost projected cost of the whole trip
+     * @param totalBudget total budget of trip
+     * @param projectedOverage projected amount that the cost of trip will go over the total budget
+     * @param categoryLines list of categories
+     * @param dailyProgress daily budget completion percentage
+     * @param tripProgress trip budget completion percentage
+     * @param dayOverBudget amount user has gone over that day's budget so far
+     * @param tripOverBudget amount user has gone over the trip's budget so far
+     */
     public BudgetSummary(String date, String dailyBudget, String allowance, String carryOver,
         String spent, String remaining, String dayOverage, String projectedCost,
         String totalBudget, String projectedOverage, java.util.List<String> categoryLines,
         int dailyProgress, int tripProgress, boolean dayOverBudget, boolean tripOverBudget) {
-      this.date = date; this.dailyBudget = dailyBudget; this.allowance = allowance;
-      this.carryOver = carryOver; this.spent = spent; this.remaining = remaining;
-      this.dayOverage = dayOverage; this.projectedCost = projectedCost;
-      this.totalBudget = totalBudget; this.projectedOverage = projectedOverage;
-      this.categoryLines = List.copyOf(categoryLines); this.dailyProgress = dailyProgress;
-      this.tripProgress = tripProgress; this.dayOverBudget = dayOverBudget;
+      this.date = date;
+      this.dailyBudget = dailyBudget;
+      this.allowance = allowance;
+      this.carryOver = carryOver;
+      this.spent = spent;
+      this.remaining = remaining;
+      this.dayOverage = dayOverage;
+      this.projectedCost = projectedCost;
+      this.totalBudget = totalBudget;
+      this.projectedOverage = projectedOverage;
+      this.categoryLines = List.copyOf(categoryLines);
+      this.dailyProgress = dailyProgress;
+      this.tripProgress = tripProgress;
+      this.dayOverBudget = dayOverBudget;
       this.tripOverBudget = tripOverBudget;
     }
-    public String getDate() { return date; }
-    public String getDailyBudget() { return dailyBudget; }
-    public String getAllowance() { return allowance; }
-    public String getCarryOver() { return carryOver; }
-    public String getSpent() { return spent; }
-    public String getRemaining() { return remaining; }
-    public String getDayOverage() { return dayOverage; }
-    public String getProjectedCost() { return projectedCost; }
-    public String getTotalBudget() { return totalBudget; }
-    public String getProjectedOverage() { return projectedOverage; }
-    public java.util.List<String> getCategoryLines() { return categoryLines; }
-    public int getDailyProgress() { return dailyProgress; }
-    public int getTripProgress() { return tripProgress; }
-    public boolean isDayOverBudget() { return dayOverBudget; }
-    public boolean isTripOverBudget() { return tripOverBudget; }
+
+    public String getDate() {
+      return date;
+    }
+
+    public String getDailyBudget() {
+      return dailyBudget;
+    }
+
+    public String getAllowance() {
+      return allowance;
+    }
+
+    public String getCarryOver() {
+      return carryOver;
+    }
+
+    public String getSpent() {
+      return spent;
+    }
+
+    public String getRemaining() {
+      return remaining;
+    }
+
+    public String getDayOverage() {
+      return dayOverage;
+    }
+
+    public String getProjectedCost() {
+      return projectedCost;
+    }
+
+    public String getTotalBudget() {
+      return totalBudget;
+    }
+
+    public String getProjectedOverage() {
+      return projectedOverage;
+    }
+
+    public java.util.List<String> getCategoryLines() {
+      return categoryLines;
+    }
+
+    public int getDailyProgress() {
+      return dailyProgress;
+    }
+
+    public int getTripProgress() {
+      return tripProgress;
+    }
+
+    public boolean isDayOverBudget() {
+      return dayOverBudget;
+    }
+
+    public boolean isTripOverBudget() {
+      return tripOverBudget;
+    }
   }
 }
