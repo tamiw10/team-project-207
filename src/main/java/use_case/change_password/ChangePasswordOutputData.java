@@ -5,6 +5,11 @@ public class ChangePasswordOutputData {
 
   private final String username;
 
+  /**
+   * Creates a {@link ChangePasswordOutputData}.
+   *
+   * @param username username of user
+   */
   public ChangePasswordOutputData(String username) {
     this.username = username;
   }

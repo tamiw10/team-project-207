@@ -22,7 +22,7 @@ public class LogContributionOutputData {
   /**
    * Creates {@link LogContributionOutputData} containing the following objects for the trip.
    *
-   * @param tripID the id of the {@link entity.Trip}
+   * @param tripId the id of the {@link entity.Trip}
    * @param tripName name of the trip
    * @param homeCurrency the trip's home ISO 4217 currency code
    * @param hasSavingsGoal whether the user has a savings goal for that trip
@@ -39,7 +39,7 @@ public class LogContributionOutputData {
    * @param userProgress the user's percentage of completion of their goal
    * @param groupProgress the group's percentage of completion of their collective goal
    */
-  public LogContributionOutputData(String tripID,
+  public LogContributionOutputData(String tripId,
                                    String tripName,
                                    String homeCurrency,
                                    boolean hasSavingsGoal,
@@ -55,7 +55,7 @@ public class LogContributionOutputData {
                                    boolean groupGoalReached,
                                    double userProgress,
                                    double groupProgress) {
-    this.tripId = tripID;
+    this.tripId = tripId;
     this.tripName = tripName;
     this.homeCurrency = homeCurrency;
     this.hasSavingsGoal = hasSavingsGoal;

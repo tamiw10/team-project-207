@@ -8,6 +8,11 @@ public class SignupController {
 
   private final SignupInputBoundary userSignupUseCaseInteractor;
 
+  /**
+   * Creates a {@link SignupController}.
+   *
+   * @param userSignupUseCaseInteractor the input boundary for signing up
+   */
   public SignupController(SignupInputBoundary userSignupUseCaseInteractor) {
     this.userSignupUseCaseInteractor = userSignupUseCaseInteractor;
   }

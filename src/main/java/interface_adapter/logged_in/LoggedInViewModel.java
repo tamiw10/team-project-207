@@ -20,16 +20,27 @@ public class LoggedInViewModel {
     this.state = state;
   }
 
+  /**
+   * Adds a listener to the list of view model listeners.
+   *
+   * @param listener the listener being added
+   */
   public void addListener(LoggedInViewModelListener listener) {
     listeners.add(listener);
   }
 
+  /**
+   * Notifies the listener that the view model state has changed.
+   */
   public void notifyStateChanged() {
     for (LoggedInViewModelListener listener : listeners) {
       listener.stateChanged();
     }
   }
 
+  /**
+   * Notifies the listener that the password has changed.
+   */
   public void notifyPasswordChangeUpdate() {
     for (LoggedInViewModelListener listener : listeners) {
       listener.passwordChanged();

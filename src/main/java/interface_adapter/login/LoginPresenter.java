@@ -14,6 +14,14 @@ public class LoginPresenter implements LoginOutputBoundary {
   private final LoggedInViewModel loggedInViewModel;
   private final ViewManagerModel viewManagerModel;
 
+  /**
+   * Initializes the {@link LoggedInViewModel}, {@link ViewManagerModel},
+   * {@link LoginViewModel}.
+   *
+   * @param viewManagerModel the view manager model
+   * @param loggedInViewModel the view model
+   * @param loginViewModel the login view
+   */
   public LoginPresenter(
       ViewManagerModel viewManagerModel,
       LoggedInViewModel loggedInViewModel,

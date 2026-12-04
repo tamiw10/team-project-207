@@ -11,7 +11,7 @@ public class CreateTripController {
   private final CreateTripInputBoundary interactor;
 
   /**
-   * Initializes the interactor
+   * Creates a {@link CreateTripController}.
    *
    * @param interactor the interactor
    */

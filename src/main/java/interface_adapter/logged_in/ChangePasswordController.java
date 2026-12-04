@@ -7,6 +7,11 @@ import use_case.change_password.ChangePasswordInputData;
 public class ChangePasswordController {
   private final ChangePasswordInputBoundary userChangePasswordUseCaseInteractor;
 
+  /**
+   * Creates a {@link ChangePasswordController}.
+   *
+   * @param userChangePasswordUseCaseInteractor the input boundary for changing a password
+   */
   public ChangePasswordController(ChangePasswordInputBoundary userChangePasswordUseCaseInteractor) {
     this.userChangePasswordUseCaseInteractor = userChangePasswordUseCaseInteractor;
   }
