@@ -3,10 +3,8 @@ package app;
 import data_access.FileUserDataAccessObject;
 import data_access.FrankfurterExchangeRateGateway;
 import data_access.JsonFileTripDataAccessObject;
-import entity.Trip;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
-import interface_adapter.add_expense.AddExpenseState;
 import interface_adapter.add_expense.AddExpenseViewModel;
 import interface_adapter.add_expense.LogExpenseController;
 import interface_adapter.add_expense.LogExpensePresenter;
@@ -16,6 +14,9 @@ import interface_adapter.create_trip.CreateTripViewModel;
 import interface_adapter.daily_budget.DailyBudgetController;
 import interface_adapter.daily_budget.DailyBudgetPresenter;
 import interface_adapter.daily_budget.DailyBudgetViewModel;
+import interface_adapter.log_contribution.LogContributionController;
+import interface_adapter.log_contribution.LogContributionPresenter;
+import interface_adapter.log_contribution.LogContributionViewModel;
 import interface_adapter.logged_in.ChangePasswordController;
 import interface_adapter.logged_in.ChangePasswordPresenter;
 import interface_adapter.logged_in.LoggedInViewModel;
@@ -33,10 +34,14 @@ import interface_adapter.trip.TripViewModel;
 import interface_adapter.vote.ActivitiesViewModel;
 import interface_adapter.vote.VoteController;
 import interface_adapter.vote.VotePresenter;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Dimension;
 import java.time.LocalDateTime;
 import java.util.List;
-import javax.swing.*;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 import use_case.change_password.ChangePasswordInputBoundary;
 import use_case.change_password.ChangePasswordInteractor;
 import use_case.change_password.ChangePasswordOutputBoundary;
@@ -46,6 +51,9 @@ import use_case.create_trip.CreateTripOutputBoundary;
 import use_case.daily_budget.DailyBudgetInputBoundary;
 import use_case.daily_budget.DailyBudgetInteractor;
 import use_case.daily_budget.DailyBudgetOutputBoundary;
+import use_case.log_contribution.LogContributionInputBoundary;
+import use_case.log_contribution.LogContributionInteractor;
+import use_case.log_contribution.LogContributionOutputBoundary;
 import use_case.log_expense.LogExpenseInputBoundary;
 import use_case.log_expense.LogExpenseInteractor;
 import use_case.log_expense.LogExpenseOutputBoundary;
@@ -67,25 +75,19 @@ import use_case.vote.VoteOutputBoundary;
 import view.ActivitiesView;
 import view.AddExpenseView;
 import view.CenteredLayout;
-import view.GradientPanel;
 import view.CreateTripView;
 import view.DailyBudgetView;
+import view.GradientPanel;
+import view.LogContributionView;
 import view.LoggedInView;
 import view.LoginView;
-import view.TopBar;
 import view.SignupView;
 import view.Surface;
-import view.Theme;
+import view.TopBar;
 import view.TripView;
 import view.ViewManager;
-import interface_adapter.log_contribution.LogContributionController;
-import interface_adapter.log_contribution.LogContributionPresenter;
-import interface_adapter.log_contribution.LogContributionViewModel;
-import use_case.log_contribution.LogContributionInputBoundary;
-import use_case.log_contribution.LogContributionInteractor;
-import use_case.log_contribution.LogContributionOutputBoundary;
-import view.LogContributionView;
 
+/** The App Builder. */
 public class AppBuilder {
   private static final int MIN_WIDTH = 1200;
   private static final int MIN_HEIGHT = 680;
@@ -130,12 +132,15 @@ public class AppBuilder {
   private ActivitiesViewModel activitiesViewModel;
   private ActivitiesView activitiesView;
 
+  /**
+   * Creates the {@link AppBuilder} and the view for each use case.
+   */
   public AppBuilder() {
     cardPanel.setLayout(cardLayout);
   }
 
   /**
-   * Adds the view for signing up
+   * Adds the view for signing up.
    *
    * @return this builder
    */
@@ -147,7 +152,7 @@ public class AppBuilder {
   }
 
   /**
-   * Adds the view for logging in
+   * Adds the view for logging in.
    *
    * @return this builder
    */
@@ -159,7 +164,7 @@ public class AppBuilder {
   }
 
   /**
-   * Adds the view for after logging in
+   * Adds the view for after logging in.
    *
    * @return this builder
    */
@@ -200,7 +205,7 @@ public class AppBuilder {
   }
 
   /**
-   * Adds the view for logging a contribution
+   * Adds the view for logging a contribution.
    *
    * @return this builder
    */
@@ -252,7 +257,7 @@ public class AppBuilder {
   // Use cases
 
   /**
-   * Adds the Signup use case to this application
+   * Adds the Signup use case to this application.
    *
    * @return this builder
    */
@@ -269,7 +274,7 @@ public class AppBuilder {
   }
 
   /**
-   * Adds the Login use case to this application
+   * Adds the Login use case to this application.
    *
    * @return this builder
    */
@@ -285,7 +290,7 @@ public class AppBuilder {
   }
 
   /**
-   * Adds the Change Password use case to this application
+   * Adds the Change Password use case to this application.
    *
    * @return this builder
    */
@@ -346,7 +351,7 @@ public class AppBuilder {
   }
 
   /**
-   * Adds Use Case 2: Log a Savings Contribution to the application
+   * Adds Use Case 2: Log a Savings Contribution to the application.
    *
    * @return this builder
    */
@@ -355,9 +360,13 @@ public class AppBuilder {
             new LogContributionPresenter(logContributionViewModel);
 
     final LogContributionInputBoundary logContributionInteractor =
-            new LogContributionInteractor(userDataAccessObject, tripDataAccessObject, logContributionOutputBoundary);
+            new LogContributionInteractor(
+                userDataAccessObject,
+                tripDataAccessObject,
+                logContributionOutputBoundary);
 
-    LogContributionController logContributionController = new LogContributionController(logContributionInteractor);
+    LogContributionController logContributionController
+        = new LogContributionController(logContributionInteractor);
 
     logContributionView.setLogContributionController(logContributionController);
 
@@ -414,6 +423,7 @@ public class AppBuilder {
         || LoggedInViewModel.VIEW_NAME.equals(viewName);
   }
 
+  /** Builds the frame of the application. */
   public JFrame build() {
     final JFrame application = new JFrame("Trip Planner & Budgeter");
     application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -486,30 +496,12 @@ public class AppBuilder {
 
     if (loggedInView != null) {
       topBar.setAction(
-          TopBar.Item.LOG_EXPENSE, () -> openLogExpenseForCurrentUser(logExpenseController));
+          TopBar.Item.LOG_EXPENSE,
+          () -> {
+            logExpenseController.open(loggedInViewModel.getState().getUsername());
+            showView(AddExpenseViewModel.VIEW_NAME);
+          });
     }
     return this;
-  }
-
-  private void openLogExpenseForCurrentUser(LogExpenseController logExpenseController) {
-    final String username = loggedInViewModel.getState().getUsername();
-    if (tripDataAccessObject.getCurrentTripId() == null
-        && (username == null || tripDataAccessObject.getTripsForMember(username).isEmpty())
-        && tripDataAccessObject.getTrip(SampleDataSeeder.SAMPLE_TRIP_ID) != null) {
-      tripDataAccessObject.setCurrentTripId(SampleDataSeeder.SAMPLE_TRIP_ID);
-    }
-
-    final AddExpenseState state = addExpenseViewModel.getState();
-    state.setUsername(username);
-    state.setTripOptions(List.of());
-    state.setTripId("");
-    state.setTripName("");
-    state.setExpenses(List.of());
-    state.setStatusMessage("");
-    state.setError(false);
-    state.setClearForm(false);
-    logExpenseController.selectTrip(username, "");
-    viewManagerModel.setState(AddExpenseViewModel.VIEW_NAME);
-    viewManagerModel.notifyViewChanged();
   }
 }

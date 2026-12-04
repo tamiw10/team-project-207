@@ -5,6 +5,11 @@ public class LoginOutputData {
 
   private final String username;
 
+  /**
+   * Creates a {@link LoginOutputData} containing the username for the trip.
+   *
+   * @param username username of the user
+   */
   public LoginOutputData(String username) {
     this.username = username;
   }

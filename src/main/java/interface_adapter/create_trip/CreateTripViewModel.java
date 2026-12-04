@@ -32,6 +32,7 @@ public class CreateTripViewModel {
     this.state = state;
   }
 
+  /** Adds listener to list of view model listeners. */
   public void addListener(CreateTripViewModelListener listener) {
     listeners.add(listener);
   }

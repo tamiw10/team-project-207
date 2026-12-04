@@ -26,6 +26,11 @@ public class TripViewModel {
     this.state = state;
   }
 
+  /**
+   * Adds a listener to the list of view model listeners.
+   *
+   * @param listener the listener being added
+   */
   public void addListener(TripViewModelListener listener) {
     listeners.add(listener);
   }

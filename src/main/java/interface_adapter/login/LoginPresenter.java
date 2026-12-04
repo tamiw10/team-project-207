@@ -3,6 +3,7 @@ package interface_adapter.login;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.logged_in.LoggedInState;
 import interface_adapter.logged_in.LoggedInViewModel;
+import interface_adapter.signup.SignupViewModel;
 import use_case.login.LoginOutputBoundary;
 import use_case.login.LoginOutputData;
 
@@ -13,6 +14,14 @@ public class LoginPresenter implements LoginOutputBoundary {
   private final LoggedInViewModel loggedInViewModel;
   private final ViewManagerModel viewManagerModel;
 
+  /**
+   * Initializes the {@link LoggedInViewModel}, {@link ViewManagerModel},
+   * {@link LoginViewModel}.
+   *
+   * @param viewManagerModel the view manager model
+   * @param loggedInViewModel the view model
+   * @param loginViewModel the login view
+   */
   public LoginPresenter(
       ViewManagerModel viewManagerModel,
       LoggedInViewModel loggedInViewModel,
@@ -43,5 +52,11 @@ public class LoginPresenter implements LoginOutputBoundary {
     final LoginState loginState = loginViewModel.getState();
     loginState.setLoginError(error);
     loginViewModel.notifyStateChanged();
+  }
+
+  @Override
+  public void switchToSignUpView() {
+    viewManagerModel.setState(SignupViewModel.VIEW_NAME);
+    viewManagerModel.notifyViewChanged();
   }
 }

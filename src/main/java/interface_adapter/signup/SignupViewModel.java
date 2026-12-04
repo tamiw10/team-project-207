@@ -30,10 +30,18 @@ public class SignupViewModel {
     this.state = state;
   }
 
+  /**
+   * Adds a listener to the list of view model listeners.
+   *
+   * @param listener the listener being added
+   */
   public void addListener(SignupViewModelListener listener) {
     listeners.add(listener);
   }
 
+  /**
+   * Notifies the listener that the view model state has changed.
+   */
   public void notifyStateChanged() {
     for (SignupViewModelListener listener : listeners) {
       listener.stateChanged();

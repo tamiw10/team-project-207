@@ -9,6 +9,13 @@ public class SignupInteractor implements SignupInputBoundary {
   private final SignupOutputBoundary userPresenter;
   private final UserFactory userFactory;
 
+  /**
+   * Creates a {@link SignupInteractor}.
+   *
+   * @param signupDataAccessInterface data access for user
+   * @param signupOutputBoundary output boundary for presenting success or failure
+   * @param userFactory user factory entity
+   */
   public SignupInteractor(
       SignupUserDataAccessInterface signupDataAccessInterface,
       SignupOutputBoundary signupOutputBoundary,
