@@ -21,7 +21,7 @@ public class LoginViewModel {
   }
 
   /**
-   * Adds a {@link LoginViewModelListener} to a list of listeners
+   * Adds a {@link LoginViewModelListener} to a list of listeners.
    *
    * @param listener the listener being added
    */

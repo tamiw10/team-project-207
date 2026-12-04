@@ -3,7 +3,9 @@ package app;
 import javax.swing.JFrame;
 import view.Theme;
 
+/** The Main class. */
 public class Main {
+  /** The main method. */
   public static void main(String[] args) {
     Theme.install();
     AppBuilder appBuilder = new AppBuilder();

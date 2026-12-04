@@ -7,7 +7,7 @@ public class LoggedInState {
   private String password = "";
   private String passwordError;
 
-  // Because of the previous copy constructor, the default constructor must be explicit.
+  /** The Logged in state. */
   public LoggedInState() {}
 
   public String getUsername() {

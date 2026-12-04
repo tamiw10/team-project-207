@@ -13,6 +13,13 @@ public class SignupPresenter implements SignupOutputBoundary {
   private final LoginViewModel loginViewModel;
   private final ViewManagerModel viewManagerModel;
 
+  /**
+   * Initializes the {@link SignupViewModel}.
+   *
+   * @param viewManagerModel the view manager mode
+   * @param signupViewModel the signup view model
+   * @param loginViewModel the view model
+   */
   public SignupPresenter(
       ViewManagerModel viewManagerModel,
       SignupViewModel signupViewModel,
