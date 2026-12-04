@@ -30,7 +30,12 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
    */
   @Override
   public void showTrips(List<DailyBudgetTripOption> trips) {
-    show(new DailyBudgetState(trips, null, "", false));
+    final List<DailyBudgetTripChoice> choices = new ArrayList<>();
+    for (DailyBudgetTripOption trip : trips) {
+      choices.add(new DailyBudgetTripChoice(
+          trip.getId(), trip.toString(), trip.getStart(), trip.getEnd()));
+    }
+    show(new DailyBudgetState(choices, null, "", false));
   }
 
   /**

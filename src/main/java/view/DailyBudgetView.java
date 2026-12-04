@@ -2,6 +2,7 @@ package view;
 
 import interface_adapter.daily_budget.DailyBudgetController;
 import interface_adapter.daily_budget.DailyBudgetState;
+import interface_adapter.daily_budget.DailyBudgetTripChoice;
 import interface_adapter.daily_budget.DailyBudgetState.BudgetSummary;
 import interface_adapter.daily_budget.DailyBudgetViewModel;
 import interface_adapter.daily_budget.DailyBudgetViewModelListener;
@@ -22,7 +23,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
-import use_case.daily_budget.DailyBudgetTripOption;
 
 /** Lets a signed-in member view a day and change the trip's daily budget. */
 public final class DailyBudgetView extends JPanel implements DailyBudgetViewModelListener {
@@ -31,11 +31,11 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
   private final DailyBudgetViewModel model;
   private DailyBudgetController controller;
   private Runnable backAction = () -> {};
-  private List<DailyBudgetTripOption> displayedTrips = List.of();
+  private List<DailyBudgetTripChoice> displayedTrips = List.of();
   private BudgetSummary displayedSummary;
   private boolean updatingPickers;
 
-  private final JComboBox<DailyBudgetTripOption> trips = new JComboBox<>();
+  private final JComboBox<DailyBudgetTripChoice> trips = new JComboBox<>();
   private final JComboBox<LocalDate> days = new JComboBox<>();
   private final JTextField budget = new JTextField(10);
   private final JButton update = new JButton("Update Budget");
@@ -82,7 +82,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
       }
     });
     update.addActionListener(event -> {
-      final DailyBudgetTripOption trip = selectedTrip();
+      final DailyBudgetTripChoice trip = selectedTrip();
       if (trip != null) {
         controller.changeBudget(trip.getId(), selectedDay(), budget.getText());
       }
@@ -117,7 +117,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     if (!displayedTrips.equals(state.getTrips())) {
       displayedTrips = state.getTrips();
       updatingPickers = true;
-      trips.setModel(new DefaultComboBoxModel<>(displayedTrips.toArray(new DailyBudgetTripOption[0])));
+      trips.setModel(new DefaultComboBoxModel<>(displayedTrips.toArray(new DailyBudgetTripChoice[0])));
       updatingPickers = false;
       selectTrip();
       return;
@@ -131,7 +131,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
 
   /** Loads the selected trip's date range and requests its first day. */
   private void selectTrip() {
-    final DailyBudgetTripOption trip = selectedTrip();
+    final DailyBudgetTripChoice trip = selectedTrip();
     final boolean hasTrip = trip != null;
     days.setEnabled(hasTrip);
     budget.setEnabled(hasTrip);
@@ -158,8 +158,8 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
   }
 
   /** Returns the selected trip, or {@code null} if there is none. */
-  private DailyBudgetTripOption selectedTrip() {
-    return (DailyBudgetTripOption) trips.getSelectedItem();
+  private DailyBudgetTripChoice selectedTrip() {
+    return (DailyBudgetTripChoice) trips.getSelectedItem();
   }
 
   /** Returns the selected day, or {@code null} if there is none. */
@@ -169,7 +169,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
 
   /** Requests a summary for the current selection. */
   private void requestDay() {
-    final DailyBudgetTripOption trip = selectedTrip();
+    final DailyBudgetTripChoice trip = selectedTrip();
     if (trip != null) {
       controller.showDay(trip.getId(), selectedDay());
     }
