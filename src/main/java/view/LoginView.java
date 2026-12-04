@@ -32,7 +32,7 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
   private LoginController loginController = null;
 
   /**
-   * Creates a {@link LoginView} and registers it as a listener on {@code loginViewModel}
+   * Creates a {@link LoginView} and registers it as a listener on {@code loginViewModel}.
    *
    * @param loginViewModel the login view model observed by this panel
    */
