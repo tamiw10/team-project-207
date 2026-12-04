@@ -15,8 +15,8 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -233,7 +233,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
       );
     }
     for (int i = 0; i < tripDropDown.getItemCount(); i++) {
-      if (tripDropDown.getItemAt(i).getId().equals(state.getTripID())) {
+      if (tripDropDown.getItemAt(i).getId().equals(state.getTripId())) {
         tripDropDown.setSelectedIndex(i);
         break;
       }

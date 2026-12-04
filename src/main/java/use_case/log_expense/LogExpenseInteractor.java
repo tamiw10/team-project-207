@@ -13,7 +13,8 @@ import use_case.exchange_rate.ExchangeRateDataAccessInterface;
 import use_case.exchange_rate.ExchangeRateUnavailableException;
 
 /**
- * Interactor for Use Case 3: Log an expense. Validates expense inputs against the open {@link Trip},
+ * Interactor for Use Case 3: Log an expense.
+ * Validates expense inputs against the open {@link Trip},
  * converts foreign currencies via {@link ExchangeRateDataAccessInterface}, and saves the resulting
  * {@link Expense} through {@link LogExpenseDataAccessInterface}.
  */
@@ -92,7 +93,11 @@ public class LogExpenseInteractor implements LogExpenseInputBoundary {
 
     final List<Expense> expenses = tripDataAccess.getExpenses(trip.getId());
     presenter.prepareSuccessView(
-            new LogExpenseOutputData(trip.getId(), trip.getName(), trip.getHomeCurrency(), expenses));
+            new LogExpenseOutputData(
+                trip.getId(),
+                trip.getName(),
+                trip.getHomeCurrency(),
+                expenses));
   }
 
   /**

@@ -5,14 +5,16 @@ import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginState;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.login.LoginViewModelListener;
-import interface_adapter.signup.SignupViewModel;
-
-import java.awt.*;
+import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
 
 /** The View for when the user is logging into the program. */
 public class LoginView extends JPanel implements ActionListener, LoginViewModelListener {
@@ -29,6 +31,11 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
   private final JButton cancel;
   private LoginController loginController = null;
 
+  /**
+   * Creates a {@link LoginView} and registers it as a listener on {@code loginViewModel}
+   *
+   * @param loginViewModel the login view model observed by this panel
+   */
   public LoginView(LoginViewModel loginViewModel) {
 
     this.loginViewModel = loginViewModel;
@@ -49,7 +56,7 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
         });
 
     cancel.addActionListener(evt -> {
-        loginController.switchToSignUpView();
+      loginController.switchToSignUpView();
     });
 
     usernameInputField

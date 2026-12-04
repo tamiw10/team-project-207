@@ -47,12 +47,12 @@ public class LogContributionState {
     this.trips = List.copyOf(trips);
   } // making this a copy for some reason....
 
-  public String getTripID() {
+  public String getTripId() {
     return tripId;
   }
 
-  public void setTripID(String tripID) {
-    this.tripId = tripID;
+  public void setTripId(String tripId) {
+    this.tripId = tripId;
   }
 
   public String getTripName() {

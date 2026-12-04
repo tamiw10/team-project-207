@@ -175,7 +175,7 @@ public class LogContributionInteractor implements LogContributionInputBoundary {
           "You don't have any trips yet. Create or join a trip first");
       return;
     }
-    selectTrip(options.get(0).getID());
+    selectTrip(options.get(0).getId());
   }
 
   @Override

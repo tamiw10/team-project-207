@@ -50,7 +50,7 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
   @Override
   public void prepareTripView(LogContributionOutputData outputData) {
     final LogContributionState state = logContributionViewModel.getState();
-    state.setTripID(outputData.getTripId());
+    state.setTripId(outputData.getTripId());
     state.setTripName(outputData.getTripName());
     state.setHomeCurrency(outputData.getHomeCurrency());
     state.setHasSavingsGoal(outputData.isHasSavingsGoal());
@@ -98,7 +98,7 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
   @Override
   public void prepareSuccessView(LogContributionOutputData outputData) {
     final LogContributionState state = logContributionViewModel.getState();
-    state.setTripID(outputData.getTripId());
+    state.setTripId(outputData.getTripId());
     state.setTripName(outputData.getTripName());
     state.setHomeCurrency(outputData.getHomeCurrency());
     state.setHasSavingsGoal(outputData.isHasSavingsGoal());
