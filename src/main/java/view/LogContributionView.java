@@ -3,6 +3,7 @@ package view;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.log_contribution.LogContributionController;
 import interface_adapter.log_contribution.LogContributionState;
+import interface_adapter.log_contribution.LogContributionTripChoice;
 import interface_adapter.log_contribution.LogContributionViewModel;
 import interface_adapter.log_contribution.LogContributionViewModelListener;
 import interface_adapter.logged_in.LoggedInViewModel;
@@ -25,7 +26,6 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JSeparator;
 import javax.swing.JTextField;
-import use_case.log_contribution.LogContributionTripOption;
 
 /** View for Use Case 2: Log a Savings Contribution. */
 public class LogContributionView extends JPanel implements LogContributionViewModelListener {
@@ -71,8 +71,8 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
   private final JProgressBar groupProgressBar = new JProgressBar(0, 100);
 
   // Dropdown menu of trips
-  private final JComboBox<LogContributionTripOption> tripDropDown = new JComboBox<>();
-  private List<LogContributionTripOption> displayedTrips = List.of();
+  private final JComboBox<LogContributionTripChoice> tripDropDown = new JComboBox<>();
+  private List<LogContributionTripChoice> displayedTrips = List.of();
   private boolean updatingPickers;
 
   /**
@@ -170,7 +170,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
 
     // Action listeners
     logContributionButton.addActionListener(evt -> {
-      final LogContributionTripOption trip = selectedTrip();
+      final LogContributionTripChoice trip = selectedTrip();
       if (trip != null && logContributionController != null) {
         logContributionController.execute(
             trip.getId(),
@@ -181,7 +181,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     });
 
     tripDropDown.addActionListener(evt -> {
-      final LogContributionTripOption chosen = selectedTrip();
+      final LogContributionTripChoice chosen = selectedTrip();
       if (!updatingPickers && (chosen != null) && (logContributionController != null)) {
         logContributionController.selectTrip(chosen.getId());
       }
@@ -227,7 +227,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
       tripDropDown.setModel(
           new DefaultComboBoxModel<>(
               state.getTrips().toArray(
-                      new LogContributionTripOption[0]
+                      new LogContributionTripChoice[0]
               )
           )
       );
@@ -318,7 +318,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
    * View when user selects a trip.
    */
   private void selectTrip() {
-    final LogContributionTripOption trip = selectedTrip();
+    final LogContributionTripChoice trip = selectedTrip();
     final boolean hasTrip = trip != null;
     amountField.setEnabled(hasTrip);
     dateField.setEnabled(hasTrip);
@@ -332,8 +332,8 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     updateView();
   }
 
-  private LogContributionTripOption selectedTrip() {
-    return (LogContributionTripOption) tripDropDown.getSelectedItem();
+  private LogContributionTripChoice selectedTrip() {
+    return (LogContributionTripChoice) tripDropDown.getSelectedItem();
   }
 
   /**

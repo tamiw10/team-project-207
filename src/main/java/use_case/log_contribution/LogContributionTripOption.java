@@ -6,7 +6,7 @@ public final class LogContributionTripOption {
   private final String label;
 
   /**
-   * Object representing trip options for the trip drop down in Log Contribution View.
+   * Creates trip options for the trip drop down in Log Contribution View.
    *
    * @param id id of the trip
    * @param label text displayed to user for this trip option

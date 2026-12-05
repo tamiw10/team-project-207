@@ -1,7 +1,6 @@
 package interface_adapter.log_contribution;
 
 import java.util.List;
-import use_case.log_contribution.LogContributionTripOption;
 
 /**
  * View state for Use Case 2: Log a Savings Contribution.
@@ -9,7 +8,7 @@ import use_case.log_contribution.LogContributionTripOption;
  */
 public class LogContributionState {
 
-  private List<LogContributionTripOption> trips = List.of();
+  private List<LogContributionTripChoice> trips = List.of();
   private String tripId = "";
   private String tripName = "";
   private String homeCurrency = "CAD";
@@ -39,11 +38,11 @@ public class LogContributionState {
   private boolean clearForm = false;
 
   // Getters and setters
-  public List<LogContributionTripOption> getTrips() {
+  public List<LogContributionTripChoice> getTrips() {
     return trips;
   }
 
-  public void setTrips(List<LogContributionTripOption> trips) {
+  public void setTrips(List<LogContributionTripChoice> trips) {
     this.trips = List.copyOf(trips);
   } // making this a copy for some reason....
 

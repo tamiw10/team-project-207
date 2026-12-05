@@ -2,8 +2,8 @@ package view;
 
 import interface_adapter.daily_budget.DailyBudgetController;
 import interface_adapter.daily_budget.DailyBudgetState;
-import interface_adapter.daily_budget.DailyBudgetTripChoice;
 import interface_adapter.daily_budget.DailyBudgetState.BudgetSummary;
+import interface_adapter.daily_budget.DailyBudgetTripChoice;
 import interface_adapter.daily_budget.DailyBudgetViewModel;
 import interface_adapter.daily_budget.DailyBudgetViewModelListener;
 import java.awt.BorderLayout;
@@ -117,7 +117,8 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     if (!displayedTrips.equals(state.getTrips())) {
       displayedTrips = state.getTrips();
       updatingPickers = true;
-      trips.setModel(new DefaultComboBoxModel<>(displayedTrips.toArray(new DailyBudgetTripChoice[0])));
+      trips.setModel(new DefaultComboBoxModel<>(
+          displayedTrips.toArray(new DailyBudgetTripChoice[0])));
       updatingPickers = false;
       selectTrip();
       return;
