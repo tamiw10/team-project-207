@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Trip DAO for Use Cas 2: Log a Savings Contribution.
- * Implemented by {@link data_access.InMemoryTripDataAccessObject}.
+ * Implemented by {@link data_access.InMemoryTripDataAccess}.
  */
 public interface LogContributionTripDataAccessInterface {
 

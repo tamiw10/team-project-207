@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import data_access.InMemoryTripDataAccessObject;
+import data_access.InMemoryTripDataAccess;
 import entity.Expense;
 import entity.ExpenseCategory;
 import entity.Trip;
@@ -30,7 +30,7 @@ class DailyBudgetViewTest {
     System.setProperty("java.awt.headless", "true");
     SwingUtilities.invokeAndWait(() -> {
       final LocalDate start = LocalDate.of(2027, 2, 13);
-      final InMemoryTripDataAccessObject storage = new InMemoryTripDataAccessObject();
+      final InMemoryTripDataAccess storage = new InMemoryTripDataAccess();
       storage.saveTrip(new Trip("tokyo", "Tokyo", "Japan", start, start.plusDays(2),
           "CAD", 100, "alex"));
       storage.saveExpense(new Expense("first", "tokyo", "alex", "Lunch", 60, "CAD", 60,

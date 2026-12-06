@@ -1,7 +1,7 @@
 package use_case.log_expense;
 
 /** A trip the user can switch to on the Log Expense screen. */
-public final class LogExpenseTripOption {
+public final class LogExpenseTripOptionOutputData {
 
   private final String id;
   private final String name;
@@ -12,7 +12,7 @@ public final class LogExpenseTripOption {
    * @param id the trip id
    * @param name the trip's display name
    */
-  public LogExpenseTripOption(String id, String name) {
+  public LogExpenseTripOptionOutputData(String id, String name) {
     this.id = id;
     this.name = name;
   }

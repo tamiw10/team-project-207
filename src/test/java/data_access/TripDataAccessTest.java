@@ -21,7 +21,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class TripDataAccessObjectTest {
+class TripDataAccessTest {
 
   private static final LocalDate START = LocalDate.of(2027, 2, 13);
 
@@ -32,7 +32,7 @@ class TripDataAccessObjectTest {
     return trip;
   }
 
-  private static void fill(InMemoryTripDataAccessObject dao) {
+  private static void fill(InMemoryTripDataAccess dao) {
     dao.saveTrip(sampleTrip("t1", "tamima"));
     dao.saveTrip(new Trip("t2", "Montreal", "Canada", START, START, "CAD", 100, "jadyn"));
     dao.saveExpense(
@@ -49,7 +49,7 @@ class TripDataAccessObjectTest {
 
   @Test
   void inMemoryStoresAndFiltersByTrip() {
-    final InMemoryTripDataAccessObject dao = new InMemoryTripDataAccessObject();
+    final InMemoryTripDataAccess dao = new InMemoryTripDataAccess();
     fill(dao);
 
     assertTrue(dao.existsTrip("t1"));
@@ -67,7 +67,7 @@ class TripDataAccessObjectTest {
 
   @Test
   void savingWithSameIdReplaces() {
-    final InMemoryTripDataAccessObject dao = new InMemoryTripDataAccessObject();
+    final InMemoryTripDataAccess dao = new InMemoryTripDataAccess();
     fill(dao);
     final Trip updated = dao.getTrip("t1");
     updated.addMember("emily");
@@ -78,7 +78,7 @@ class TripDataAccessObjectTest {
 
   @Test
   void currentTripIdIsRemembered() {
-    final InMemoryTripDataAccessObject dao = new InMemoryTripDataAccessObject();
+    final InMemoryTripDataAccess dao = new InMemoryTripDataAccess();
     assertNull(dao.getCurrentTripId());
     dao.setCurrentTripId("t1");
     assertEquals("t1", dao.getCurrentTripId());
@@ -87,9 +87,9 @@ class TripDataAccessObjectTest {
   @Test
   void jsonFileSurvivesRestart(@TempDir Path dir) {
     final String path = dir.resolve("trips.json").toString();
-    fill(new JsonFileTripDataAccessObject(path));
+    fill(new JsonFileTripDataAccess(path));
 
-    final JsonFileTripDataAccessObject reloaded = new JsonFileTripDataAccessObject(path);
+    final JsonFileTripDataAccess reloaded = new JsonFileTripDataAccess(path);
     final Trip trip = reloaded.getTrip("t1");
     assertEquals("Tokyo", trip.getName());
     assertEquals(START.plusDays(4), trip.getEndDate());
@@ -111,18 +111,18 @@ class TripDataAccessObjectTest {
   @Test
   void newFileIsCreatedAndEmptyFileIsAccepted(@TempDir Path dir) throws IOException {
     final Path created = dir.resolve("new.json");
-    new JsonFileTripDataAccessObject(created.toString());
+    new JsonFileTripDataAccess(created.toString());
     assertTrue(Files.exists(created));
 
     final Path empty = dir.resolve("empty.json");
     Files.writeString(empty, "");
-    assertTrue(new JsonFileTripDataAccessObject(empty.toString()).getTripsForMember("x").isEmpty());
+    assertTrue(new JsonFileTripDataAccess(empty.toString()).getTripsForMember("x").isEmpty());
   }
 
   @Test
   void corruptFileGivesClearError(@TempDir Path dir) throws IOException {
     final Path bad = dir.resolve("bad.json");
     Files.writeString(bad, "{not json");
-    assertThrows(DataAccessException.class, () -> new JsonFileTripDataAccessObject(bad.toString()));
+    assertThrows(DataAccessException.class, () -> new JsonFileTripDataAccess(bad.toString()));
   }
 }

@@ -6,7 +6,7 @@ import java.time.LocalDate;
  * A saved expense as the Log Expense use case reports it to the presenter. It carries plain values
  * so the interface adapter layer does not depend on {@link entity.Expense}.
  */
-public final class LogExpenseItem {
+public final class LogExpenseItemOutputData {
 
   private final String description;
   private final String payerUsername;
@@ -27,7 +27,7 @@ public final class LogExpenseItem {
    * @param category the display name of the expense's category
    * @param date the day the money was spent
    */
-  public LogExpenseItem(
+  public LogExpenseItemOutputData(
       String description,
       String payerUsername,
       double amount,

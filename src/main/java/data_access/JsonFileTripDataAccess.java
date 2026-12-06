@@ -22,7 +22,7 @@ import use_case.log_contribution.LogContributionTripDataAccessInterface;
  * <p>The whole file is rewritten after every change. That is simple and fast enough for the amount
  * of data one group's trip produces.
  */
-public class JsonFileTripDataAccessObject extends InMemoryTripDataAccessObject {
+public class JsonFileTripDataAccess extends InMemoryTripDataAccess {
 
   private static final String TRIPS = "trips";
   private static final String EXPENSES = "expenses";
@@ -38,7 +38,7 @@ public class JsonFileTripDataAccessObject extends InMemoryTripDataAccessObject {
    * @param filePath where the JSON file lives, for example "trips.json"
    * @throws DataAccessException if the file exists but cannot be read or parsed
    */
-  public JsonFileTripDataAccessObject(String filePath) {
+  public JsonFileTripDataAccess(String filePath) {
     this.file = Path.of(filePath);
     if (Files.exists(file)) {
       load();

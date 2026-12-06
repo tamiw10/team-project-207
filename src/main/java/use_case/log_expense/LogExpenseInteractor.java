@@ -10,14 +10,13 @@ import java.util.Comparator;
 import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
-import use_case.exchange_rate.ExchangeRateDataAccessInterface;
 import use_case.exchange_rate.ExchangeRateUnavailableException;
 
 /**
  * Interactor for Use Case 3: Log an expense.
  * Validates expense inputs against the open {@link Trip},
- * converts foreign currencies via {@link ExchangeRateDataAccessInterface}, and saves the resulting
- * {@link Expense} through {@link LogExpenseDataAccessInterface}.
+ * converts foreign currencies via {@link LogExpenseExchangeRateDataAccessInterface}, and saves the
+ * resulting {@link Expense} through {@link LogExpenseDataAccessInterface}.
  */
 public class LogExpenseInteractor implements LogExpenseInputBoundary {
 
@@ -25,7 +24,7 @@ public class LogExpenseInteractor implements LogExpenseInputBoundary {
   private static final String NO_TRIP_MESSAGE = "No trip found. Create a trip first.";
 
   private final LogExpenseDataAccessInterface tripDataAccess;
-  private final ExchangeRateDataAccessInterface exchangeRateDataAccess;
+  private final LogExpenseExchangeRateDataAccessInterface exchangeRateDataAccess;
   private final LogExpenseOutputBoundary presenter;
 
   /**
@@ -37,7 +36,7 @@ public class LogExpenseInteractor implements LogExpenseInputBoundary {
    */
   public LogExpenseInteractor(
           LogExpenseDataAccessInterface tripDataAccess,
-          ExchangeRateDataAccessInterface exchangeRateDataAccess,
+          LogExpenseExchangeRateDataAccessInterface exchangeRateDataAccess,
           LogExpenseOutputBoundary presenter) {
     this.tripDataAccess = tripDataAccess;
     this.exchangeRateDataAccess = exchangeRateDataAccess;
@@ -156,9 +155,9 @@ public class LogExpenseInteractor implements LogExpenseInputBoundary {
   /** Makes {@code trip} the open trip and presents it with the user's other trips. */
   private void showTrip(String username, List<Trip> memberTrips, Trip trip) {
     tripDataAccess.setCurrentTripId(trip.getId());
-    final List<LogExpenseTripOption> options = new ArrayList<>();
+    final List<LogExpenseTripOptionOutputData> options = new ArrayList<>();
     for (Trip option : memberTrips) {
-      options.add(new LogExpenseTripOption(option.getId(), option.getName()));
+      options.add(new LogExpenseTripOptionOutputData(option.getId(), option.getName()));
     }
     final List<String> categories = new ArrayList<>();
     for (ExpenseCategory category : ExpenseCategory.values()) {
@@ -197,11 +196,11 @@ public class LogExpenseInteractor implements LogExpenseInputBoundary {
   }
 
   /** Converts the trip's saved expenses into plain items for the presenter, newest day first. */
-  private List<LogExpenseItem> expenseItems(String tripId) {
-    final List<LogExpenseItem> items = new ArrayList<>();
+  private List<LogExpenseItemOutputData> expenseItems(String tripId) {
+    final List<LogExpenseItemOutputData> items = new ArrayList<>();
     for (Expense expense : tripDataAccess.getExpenses(tripId)) {
       items.add(
-          new LogExpenseItem(
+          new LogExpenseItemOutputData(
               expense.getDescription(),
               expense.getPayerUsername(),
               expense.getAmount(),
@@ -211,7 +210,7 @@ public class LogExpenseInteractor implements LogExpenseInputBoundary {
               expense.getDate()));
     }
     // Most recent day first; expenses on the same day keep the order they were logged in.
-    items.sort(Comparator.comparing(LogExpenseItem::getDate).reversed());
+    items.sort(Comparator.comparing(LogExpenseItemOutputData::getDate).reversed());
     return items;
   }
 

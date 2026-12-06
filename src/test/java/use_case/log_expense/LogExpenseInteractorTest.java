@@ -5,14 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import data_access.InMemoryTripDataAccessObject;
+import data_access.InMemoryTripDataAccess;
 import entity.ExpenseCategory;
 import entity.Trip;
 import java.time.LocalDate;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import use_case.exchange_rate.ExchangeRateDataAccessInterface;
 import use_case.exchange_rate.ExchangeRateUnavailableException;
 
 class LogExpenseInteractorTest {
@@ -24,7 +22,7 @@ class LogExpenseInteractorTest {
 
   private TestTripDao tripDao;
 
-  private static class TestTripDao extends InMemoryTripDataAccessObject
+  private static class TestTripDao extends InMemoryTripDataAccess
       implements LogExpenseDataAccessInterface {}
 
   @BeforeEach
@@ -41,18 +39,13 @@ class LogExpenseInteractorTest {
 
   @Test
   void successForeignCurrencyTest() {
-    final ExchangeRateDataAccessInterface rateGateway =
-        new ExchangeRateDataAccessInterface() {
+    final LogExpenseExchangeRateDataAccessInterface rateGateway =
+        new LogExpenseExchangeRateDataAccessInterface() {
           @Override
           public double getRate(String fromCurrency, String toCurrency) {
             assertEquals("JPY", fromCurrency);
             assertEquals("CAD", toCurrency);
             return 0.008951;
-          }
-
-          @Override
-          public List<String> getSupportedCurrencies() {
-            return List.of("CAD", "JPY", "USD");
           }
         };
 
@@ -66,7 +59,7 @@ class LogExpenseInteractorTest {
     assertEquals("Tokyo Reading Week", outputData.getTripName());
     assertEquals("CAD", outputData.getHomeCurrency());
     assertEquals(1, outputData.getExpenses().size());
-    final LogExpenseItem saved = outputData.getExpenses().get(0);
+    final LogExpenseItemOutputData saved = outputData.getExpenses().get(0);
     assertEquals("Taxi", saved.getDescription());
     assertEquals(9000.0, saved.getAmount());
     assertEquals("JPY", saved.getCurrency());
@@ -120,7 +113,7 @@ class LogExpenseInteractorTest {
     new LogExpenseInteractor(tripDao, NO_RATES, presenter)
         .execute(input(TRIP_ID, "  Ramen  ", " 20 ", "CAD", "Food", " 2027-02-15 ", " jadyn "));
 
-    final LogExpenseItem saved = presenter.saved.getExpenses().get(0);
+    final LogExpenseItemOutputData saved = presenter.saved.getExpenses().get(0);
     assertEquals("Ramen", saved.getDescription());
     assertEquals("jadyn", saved.getPayerUsername());
   }
@@ -498,37 +491,27 @@ class LogExpenseInteractorTest {
     tripDao.setCurrentTripId(TRIP_ID);
   }
 
-  private static ExchangeRateDataAccessInterface stubGateway(double rate) {
-    return new ExchangeRateDataAccessInterface() {
+  private static LogExpenseExchangeRateDataAccessInterface stubGateway(double rate) {
+    return new LogExpenseExchangeRateDataAccessInterface() {
       @Override
       public double getRate(String fromCurrency, String toCurrency) {
         return rate;
       }
-
-      @Override
-      public List<String> getSupportedCurrencies() {
-        return List.of("CAD", "JPY", "USD");
-      }
     };
   }
 
-  private static ExchangeRateDataAccessInterface throwingGateway(String message) {
-    return new ExchangeRateDataAccessInterface() {
+  private static LogExpenseExchangeRateDataAccessInterface throwingGateway(String message) {
+    return new LogExpenseExchangeRateDataAccessInterface() {
       @Override
       public double getRate(String fromCurrency, String toCurrency)
           throws ExchangeRateUnavailableException {
         throw new ExchangeRateUnavailableException(message);
       }
-
-      @Override
-      public List<String> getSupportedCurrencies() {
-        return List.of();
-      }
     };
   }
 
   /** A gateway that must not be asked for a rate (home-currency expenses or trip selection). */
-  private static final ExchangeRateDataAccessInterface NO_RATES =
+  private static final LogExpenseExchangeRateDataAccessInterface NO_RATES =
       throwingGateway("Should not be called");
 
   private static class RecordingPresenter implements LogExpenseOutputBoundary {

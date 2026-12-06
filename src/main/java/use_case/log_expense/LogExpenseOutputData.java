@@ -11,7 +11,7 @@ public class LogExpenseOutputData {
   private final String tripId;
   private final String tripName;
   private final String homeCurrency;
-  private final List<LogExpenseItem> expenses;
+  private final List<LogExpenseItemOutputData> expenses;
 
   /**
    * Creates output data containing the updated expense list for the trip.
@@ -22,7 +22,10 @@ public class LogExpenseOutputData {
    * @param expenses every expense recorded for the trip
    */
   public LogExpenseOutputData(
-      String tripId, String tripName, String homeCurrency, List<LogExpenseItem> expenses) {
+      String tripId,
+      String tripName,
+      String homeCurrency,
+      List<LogExpenseItemOutputData> expenses) {
     this.tripId = tripId;
     this.tripName = tripName;
     this.homeCurrency = homeCurrency;
@@ -59,9 +62,9 @@ public class LogExpenseOutputData {
   /**
    * Returns the updated list of expenses for the trip.
    *
-   * @return an unmodifiable list of {@link LogExpenseItem} objects
+   * @return an unmodifiable list of {@link LogExpenseItemOutputData} objects
    */
-  public List<LogExpenseItem> getExpenses() {
+  public List<LogExpenseItemOutputData> getExpenses() {
     return expenses;
   }
 }

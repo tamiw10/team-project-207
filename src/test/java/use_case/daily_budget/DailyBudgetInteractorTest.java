@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import data_access.InMemoryTripDataAccessObject;
-import data_access.JsonFileTripDataAccessObject;
+import data_access.InMemoryTripDataAccess;
+import data_access.JsonFileTripDataAccess;
 import entity.Expense;
 import entity.ExpenseCategory;
 import entity.Trip;
@@ -26,7 +26,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class DailyBudgetInteractorTest {
   private static final LocalDate START = LocalDate.of(2027, 2, 13);
   private static final String TRIP_ID = "tokyo";
-  private final InMemoryTripDataAccessObject storage = new InMemoryTripDataAccessObject();
+  private final InMemoryTripDataAccess storage = new InMemoryTripDataAccess();
   private final RecordingPresenter presenter = new RecordingPresenter();
   private String username = "alex";
   private final DailyBudgetInteractor interactor =
@@ -131,7 +131,7 @@ class DailyBudgetInteractorTest {
   @Test
   void budgetChangeRecalculatesEarlierDaysAndPersistsForOtherMembers(@TempDir Path directory) {
     final String path = directory.resolve("trips.json").toString();
-    final JsonFileTripDataAccessObject fileStorage = new JsonFileTripDataAccessObject(path);
+    final JsonFileTripDataAccess fileStorage = new JsonFileTripDataAccess(path);
     final Trip trip = createTrip(TRIP_ID, 7, "casey");
     trip.addMember(username);
     trip.setSavingsGoal(username, 500);
@@ -150,7 +150,7 @@ class DailyBudgetInteractorTest {
     assertAmount("780.50", summary.getProjectedCost());
     assertAmount("2100.00", summary.getTotalBudget());
 
-    final JsonFileTripDataAccessObject reopened = new JsonFileTripDataAccessObject(path);
+    final JsonFileTripDataAccess reopened = new JsonFileTripDataAccess(path);
     assertEquals(300.0, reopened.getTrip(TRIP_ID).getDailyBudget());
     assertEquals(500.0, reopened.getTrip(TRIP_ID).getSavingsGoal(username));
     final DailyBudgetInteractor otherMember =
@@ -260,7 +260,7 @@ class DailyBudgetInteractorTest {
   }
 
   private static void saveExpense(
-      InMemoryTripDataAccessObject trips, String id, LocalDate date, ExpenseCategory category,
+      InMemoryTripDataAccess trips, String id, LocalDate date, ExpenseCategory category,
       double amountInCad) {
     trips.saveExpense(new Expense(id, TRIP_ID, "alex", id, 5000, "JPY", amountInCad, category, date));
   }

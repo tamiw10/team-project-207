@@ -2,7 +2,7 @@ package app;
 
 import data_access.FileUserDataAccessObject;
 import data_access.FrankfurterExchangeRateGateway;
-import data_access.JsonFileTripDataAccessObject;
+import data_access.JsonFileTripDataAccess;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.add_expense.AddExpenseViewModel;
@@ -104,10 +104,10 @@ public class AppBuilder {
   final FileUserDataAccessObject userDataAccessObject =
       new FileUserDataAccessObject("users.csv", userFactory);
   // Trips, expenses, contributions and activity ideas are saved to trips.json.
-  // Add "implements <YourUseCase>DataAccessInterface" to InMemoryTripDataAccessObject
+  // Add "implements <YourUseCase>DataAccessInterface" to InMemoryTripDataAccess
   // and pass this object to your interactor.
-  final JsonFileTripDataAccessObject tripDataAccessObject =
-      new JsonFileTripDataAccessObject("trips.json");
+  final JsonFileTripDataAccess tripDataAccessObject =
+      new JsonFileTripDataAccess("trips.json");
   // Live exchange rates from the Frankfurter API.
   final FrankfurterExchangeRateGateway exchangeRateGateway = new FrankfurterExchangeRateGateway();
 
