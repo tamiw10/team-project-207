@@ -7,6 +7,11 @@ public class LogoutController {
 
   private final LogoutInputBoundary logoutUseCaseInteractor;
 
+  /**
+   * Creates a {@link LogoutController}.
+   *
+   * @param logoutUseCaseInteractor the output boundary for logging out
+   */
   public LogoutController(LogoutInputBoundary logoutUseCaseInteractor) {
     this.logoutUseCaseInteractor = logoutUseCaseInteractor;
   }

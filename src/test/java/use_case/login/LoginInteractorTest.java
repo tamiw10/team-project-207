@@ -5,9 +5,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import data_access.InMemoryUserDataAccessObject;
 import entity.User;
 import entity.UserFactory;
+import interface_adapter.ViewManagerModel;
+import interface_adapter.signup.SignupViewModel;
 import org.junit.jupiter.api.Test;
 
 class LoginInteractorTest {
+    private ViewManagerModel viewManagerModel;
 
   @Test
   void successTest() {
@@ -31,6 +34,11 @@ class LoginInteractorTest {
           @Override
           public void prepareFailView(String error) {
             fail("Use case failure is unexpected.");
+          }
+
+          @Override
+          public void switchToSignUpView() {
+              assert(viewManagerModel.getCurrentViewName().equals(SignupViewModel.VIEW_NAME));
           }
         };
 
@@ -63,6 +71,11 @@ class LoginInteractorTest {
           public void prepareFailView(String error) {
             assertEquals("Incorrect password for \"Paul\".", error);
           }
+
+          @Override
+          public void switchToSignUpView() {
+              assert(viewManagerModel.getCurrentViewName().equals(SignupViewModel.VIEW_NAME));
+          }
         };
 
     LoginInputBoundary interactor = new LoginInteractor(userRepository, failurePresenter);
@@ -88,6 +101,11 @@ class LoginInteractorTest {
           @Override
           public void prepareFailView(String error) {
             assertEquals("Paul: Account does not exist.", error);
+          }
+
+          @Override
+          public void switchToSignUpView() {
+              assert(viewManagerModel.getCurrentViewName().equals(SignupViewModel.VIEW_NAME));
           }
         };
 

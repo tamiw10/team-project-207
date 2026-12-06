@@ -9,6 +9,13 @@ public class ChangePasswordInteractor implements ChangePasswordInputBoundary {
   private final ChangePasswordOutputBoundary userPresenter;
   private final UserFactory userFactory;
 
+  /**
+   * Creates a {@link ChangePasswordInteractor}.
+   *
+   * @param changePasswordDataAccessInterface data access for user
+   * @param changePasswordOutputBoundary output boundary for presenting success or failure
+   * @param userFactory user factory object
+   */
   public ChangePasswordInteractor(
       ChangePasswordUserDataAccessInterface changePasswordDataAccessInterface,
       ChangePasswordOutputBoundary changePasswordOutputBoundary,

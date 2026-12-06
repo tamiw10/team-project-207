@@ -7,6 +7,12 @@ public class LoginInteractor implements LoginInputBoundary {
   private final LoginUserDataAccessInterface userDataAccessObject;
   private final LoginOutputBoundary loginPresenter;
 
+  /**
+   * Creates a {@link LoginInteractor}.
+   *
+   * @param userDataAccessInterface data access for user
+   * @param loginOutputBoundary output boundary for presenting success or failure
+   */
   public LoginInteractor(
       LoginUserDataAccessInterface userDataAccessInterface,
       LoginOutputBoundary loginOutputBoundary) {
@@ -34,5 +40,10 @@ public class LoginInteractor implements LoginInputBoundary {
         loginPresenter.prepareSuccessView(loginOutputData);
       }
     }
+  }
+
+  @Override
+  public void switchToSignUpView() {
+    loginPresenter.switchToSignUpView();
   }
 }

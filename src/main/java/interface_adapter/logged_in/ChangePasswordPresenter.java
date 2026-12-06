@@ -8,6 +8,11 @@ public class ChangePasswordPresenter implements ChangePasswordOutputBoundary {
 
   private final LoggedInViewModel loggedInViewModel;
 
+  /**
+   * Initializes the {@link LoggedInViewModel}.
+   *
+   * @param loggedInViewModel the view model
+   */
   public ChangePasswordPresenter(LoggedInViewModel loggedInViewModel) {
     this.loggedInViewModel = loggedInViewModel;
   }

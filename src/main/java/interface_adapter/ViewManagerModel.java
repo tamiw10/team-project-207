@@ -21,10 +21,18 @@ public class ViewManagerModel {
     this.currentViewName = currentViewName;
   }
 
+  /**
+   * Adds a listener to the list of view model listeners.
+   *
+   * @param listener the listener being added
+   */
   public void addListener(ViewManagerModelListener listener) {
     listeners.add(listener);
   }
 
+  /**
+   * Notifies the listener that the view model state has changed.
+   */
   public void notifyViewChanged() {
     for (ViewManagerModelListener listener : listeners) {
       listener.viewChanged();

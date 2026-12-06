@@ -20,10 +20,18 @@ public class LoginViewModel {
     this.state = state;
   }
 
+  /**
+   * Adds a {@link LoginViewModelListener} to a list of listeners.
+   *
+   * @param listener the listener being added
+   */
   public void addListener(LoginViewModelListener listener) {
     listeners.add(listener);
   }
 
+  /**
+   * Notifies the listener that of the state change.
+   */
   public void notifyStateChanged() {
     for (LoginViewModelListener listener : listeners) {
       listener.stateChanged();

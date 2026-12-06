@@ -1,13 +1,18 @@
 package view;
 
+import interface_adapter.ViewManagerModel;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginState;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.login.LoginViewModelListener;
-import java.awt.*;
+import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.*;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -15,6 +20,7 @@ import javax.swing.event.DocumentListener;
 public class LoginView extends JPanel implements ActionListener, LoginViewModelListener {
 
   private final LoginViewModel loginViewModel;
+  private ViewManagerModel viewManagerModel;
 
   private final JTextField usernameInputField = new JTextField(15);
   private final JLabel loginErrorField = new JLabel();
@@ -25,6 +31,11 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
   private final JButton cancel;
   private LoginController loginController = null;
 
+  /**
+   * Creates a {@link LoginView} and registers it as a listener on {@code loginViewModel}.
+   *
+   * @param loginViewModel the login view model observed by this panel
+   */
   public LoginView(LoginViewModel loginViewModel) {
 
     this.loginViewModel = loginViewModel;
@@ -44,7 +55,9 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
           }
         });
 
-    cancel.addActionListener(this);
+    cancel.addActionListener(evt -> {
+      loginController.switchToSignUpView();
+    });
 
     usernameInputField
         .getDocument()
@@ -101,7 +114,7 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
             });
 
     final AuthCard card =
-        new AuthCard("Welcome back", "Log in to plan your next trip together.");
+        new AuthCard("Welcome back", "");
     card.addField("Username", usernameInputField);
     card.addField("Password", passwordInputField);
     card.addMessage(loginErrorField);

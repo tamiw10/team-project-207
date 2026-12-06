@@ -1,0 +1,33 @@
+@startuml
+title Use Case 4: View the daily budget
+
+actor User
+participant DailyBudgetView
+participant DailyBudgetController
+participant DailyBudgetInteractor
+participant "Data access\n(trips, expenses)" as DAO
+participant DailyBudgetPresenter
+participant DailyBudgetViewModel
+
+User -> DailyBudgetView : chooses a trip and a day
+DailyBudgetView -> DailyBudgetController : showDay(tripId, date)
+DailyBudgetController -> DailyBudgetInteractor : execute(DailyBudgetInputData)
+DailyBudgetInteractor -> DAO : getTrip(tripId)
+DAO --> DailyBudgetInteractor : trip
+
+alt not a member, or date outside the trip
+  DailyBudgetInteractor -> DailyBudgetPresenter : showError(message)
+  DailyBudgetPresenter -> DailyBudgetViewModel : keep last summary, set error,\nnotifyStateChanged()
+  DailyBudgetViewModel --> DailyBudgetView : property change (observer)
+  DailyBudgetView --> User : shows the error
+else valid trip and day
+  DailyBudgetInteractor -> DAO : setCurrentTripId(tripId)
+  DailyBudgetInteractor -> DAO : getExpenses(tripId)
+  DAO --> DailyBudgetInteractor : expenses
+  DailyBudgetInteractor -> DailyBudgetInteractor : work out carry-over, spent today,\ncategories, projected trip cost
+  DailyBudgetInteractor -> DailyBudgetPresenter : showSummary(DailyBudgetOutputData)
+  DailyBudgetPresenter -> DailyBudgetViewModel : set formatted summary,\nnotifyStateChanged()
+  DailyBudgetViewModel --> DailyBudgetView : property change (observer)
+  DailyBudgetView --> User : shows today's budget and the trip forecast
+end
+@enduml

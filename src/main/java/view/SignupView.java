@@ -4,10 +4,14 @@ import interface_adapter.signup.SignupController;
 import interface_adapter.signup.SignupState;
 import interface_adapter.signup.SignupViewModel;
 import interface_adapter.signup.SignupViewModelListener;
-import java.awt.*;
+import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.*;
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -24,6 +28,11 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
   private final JButton cancel;
   private final JButton toLogin;
 
+  /**
+   * Creates the {@link SignupView} and registers it as a listener on {@code signupViewModel}.
+   *
+   * @param signupViewModel the view model observed by this panel
+   */
   public SignupView(SignupViewModel signupViewModel) {
     this.signupViewModel = signupViewModel;
     signupViewModel.addListener(this);
@@ -33,20 +42,21 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
     cancel = new JButton(SignupViewModel.CANCEL_BUTTON_LABEL);
 
     signUp.addActionListener(
-        // This creates an anonymous subclass of ActionListener and instantiates it.
-        new ActionListener() {
-          public void actionPerformed(ActionEvent evt) {
-            if (evt.getSource().equals(signUp)) {
-              final SignupState currentState = signupViewModel.getState();
+      // This creates an anonymous subclass of ActionListener and instantiates it.
+      new ActionListener() {
+        public void actionPerformed(ActionEvent evt) {
+          if (evt.getSource().equals(signUp)) {
+            final SignupState currentState = signupViewModel.getState();
 
-              signupController.execute(
-                  currentState.getUsername(),
-                  currentState.getPassword(),
-                  currentState.getRepeatPassword());
-            }
+            signupController.execute(
+                currentState.getUsername(),
+                currentState.getPassword(),
+                currentState.getRepeatPassword());
           }
-        });
+        }
+      });
 
+    // Action listener
     toLogin.addActionListener(
         new ActionListener() {
           public void actionPerformed(ActionEvent evt) {
@@ -54,14 +64,18 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
           }
         });
 
-    cancel.addActionListener(this);
+    cancel.addActionListener(evt -> {
+      usernameInputField.setText("");
+      passwordInputField.setText("");
+      repeatPasswordInputField.setText("");
+    });
 
     addUsernameListener();
     addPasswordListener();
     addRepeatPasswordListener();
 
     final AuthCard card =
-        new AuthCard("Create your account", "Sign up to start planning trips together.");
+        new AuthCard("Create your account", "");
     card.addField(SignupViewModel.USERNAME_LABEL, usernameInputField);
     card.addField(SignupViewModel.PASSWORD_LABEL, passwordInputField);
     card.addField(SignupViewModel.REPEAT_PASSWORD_LABEL, repeatPasswordInputField);

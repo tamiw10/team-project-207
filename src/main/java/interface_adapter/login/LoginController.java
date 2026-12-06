@@ -8,6 +8,11 @@ public class LoginController {
 
   private final LoginInputBoundary loginUseCaseInteractor;
 
+  /**
+   * Creates a {@link LoginController}.
+   *
+   * @param loginUseCaseInteractor the input boundary for logging in
+   */
   public LoginController(LoginInputBoundary loginUseCaseInteractor) {
     this.loginUseCaseInteractor = loginUseCaseInteractor;
   }
@@ -22,5 +27,12 @@ public class LoginController {
     final LoginInputData loginInputData = new LoginInputData(username, password);
 
     loginUseCaseInteractor.execute(loginInputData);
+  }
+
+  /**
+   * Method to switch to the signup view.
+   */
+  public void switchToSignUpView() {
+    loginUseCaseInteractor.switchToSignUpView();
   }
 }

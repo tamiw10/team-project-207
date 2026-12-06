@@ -4,14 +4,13 @@ import entity.ActivityIdea;
 import entity.Contribution;
 import entity.Expense;
 import entity.Trip;
-import use_case.log_contribution.LogContributionTripDataAccessInterface;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import use_case.create_trip.CreateTripDataAccessInterface;
 import use_case.daily_budget.DailyBudgetDataAccessInterface;
+import use_case.log_contribution.LogContributionTripDataAccessInterface;
 import use_case.log_expense.LogExpenseDataAccessInterface;
 import use_case.suggest_idea.SuggestIdeaDataAccessInterface;
 import use_case.vote.VoteDataAccessInterface;
@@ -202,7 +201,8 @@ public class InMemoryTripDataAccess
   public List<Contribution> getContributions(String tripId, String username) {
     final List<Contribution> result = new ArrayList<>();
     for (Contribution contribution : contributions.values()) {
-      if (contribution.getTripId().equals(tripId) && contribution.getMemberUsername().equals(username)) {
+      if (contribution.getTripId().equals(tripId)
+          && contribution.getMemberUsername().equals(username)) {
         result.add(contribution);
       }
     }

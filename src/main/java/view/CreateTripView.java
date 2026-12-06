@@ -43,7 +43,7 @@ public class CreateTripView extends JPanel implements CreateTripViewModelListene
     this.viewModel = viewModel;
     viewModel.addListener(this);
 
-    final AuthCard card = new AuthCard("Plan a new trip", "Tell us where you are going and when.");
+    final AuthCard card = new AuthCard("Plan a new trip", "");
     card.addField(CreateTripViewModel.NAME_LABEL, nameField);
     card.addField(CreateTripViewModel.DESTINATION_LABEL, destinationField);
     card.addField(CreateTripViewModel.START_DATE_LABEL, startDateField);
