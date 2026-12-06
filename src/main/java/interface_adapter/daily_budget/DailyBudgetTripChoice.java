@@ -9,6 +9,14 @@ public final class DailyBudgetTripChoice {
   private final LocalDate start;
   private final LocalDate end;
 
+  /**
+   * Creates a trip choice for the daily budget view.
+   *
+   * @param id the trip ID
+   * @param label the text shown in the trip picker
+   * @param start the first day of the trip
+   * @param end the last day of the trip, inclusive
+   */
   public DailyBudgetTripChoice(String id, String label, LocalDate start, LocalDate end) {
     this.id = id;
     this.label = label;

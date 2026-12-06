@@ -29,7 +29,7 @@ public class AuthCard extends JPanel {
   private static final int CARD_PADDING = 32;
   private static final int FIELD_HEIGHT = 40;
   private static final int GAP = 12;
-  private static final String BADGE = "Plan together. Budget smarter.";
+  private static final String BADGE = "Save together, spend together.";
   private static final float LABEL_SIZE = 13f;
 
   private final JPanel card = new JPanel();

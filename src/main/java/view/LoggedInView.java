@@ -40,9 +40,9 @@ public class LoggedInView extends JPanel implements LoggedInViewModelListener {
 
   private final HeroHeader hero =
       new HeroHeader(
-          "Your trips, budgets and ideas in one place",
+          "Save together, spend together",
           "Welcome back",
-          "Plan a trip, keep the budget on track and vote on what to do together.");
+          "");
   private Runnable startPlanningAction;
 
   /**

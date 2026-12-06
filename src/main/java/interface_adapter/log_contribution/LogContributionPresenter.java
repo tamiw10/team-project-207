@@ -1,6 +1,7 @@
 package interface_adapter.log_contribution;
 
 import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.List;
 import use_case.log_contribution.LogContributionOutputBoundary;
 import use_case.log_contribution.LogContributionOutputData;
@@ -27,8 +28,14 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
    */
   @Override
   public void showTrips(List<LogContributionTripOption> trips) {
+    final List<LogContributionTripChoice> choices = new ArrayList<>();
+    for (LogContributionTripOption trip : trips) {
+      choices.add(new LogContributionTripChoice(
+          trip.getId(),
+          trip.toString()));
+    }
     LogContributionState logContributionState = logContributionViewModel.getState();
-    logContributionState.setTrips(trips);
+    logContributionState.setTrips(choices);
 
     if (trips.isEmpty()) {
       logContributionState.setStatusMessage(
@@ -59,8 +66,8 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
     formatter.setMinimumFractionDigits(2);
     formatter.setMaximumFractionDigits(2);
 
-    state.setTotalSaved("$" + formatter.format(outputData.getTotalSaved()));
-    state.setSavingsGoal("$" + formatter.format(outputData.getSavingsGoal()));
+    state.setTotalSaved(formatter.format(outputData.getTotalSaved()));
+    state.setSavingsGoal(formatter.format(outputData.getSavingsGoal()));
 
     state.setOnTrack(outputData.isOnTrack());
     state.setUserProgress(outputData.getUserProgress());
@@ -71,12 +78,12 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
       state.setWeeklyRequired("");
       state.setWeeklyPace("");
     } else {
-      state.setWeeklyRequired("$" + formatter.format(outputData.getWeeklyRequired()));
-      state.setWeeklyPace("$" + formatter.format(outputData.getWeeklyPace()));
+      state.setWeeklyRequired(formatter.format(outputData.getWeeklyRequired()));
+      state.setWeeklyPace(formatter.format(outputData.getWeeklyPace()));
     }
 
-    state.setGroupSaved("$" + formatter.format(outputData.getGroupSaved()));
-    state.setGroupGoal("$" + formatter.format(outputData.getGroupGoal()));
+    state.setGroupSaved(formatter.format(outputData.getGroupSaved()));
+    state.setGroupGoal(formatter.format(outputData.getGroupGoal()));
     state.setGroupProgress(outputData.getGroupProgress());
     state.setGroupGoalReached(outputData.isGroupGoalReached());
 
@@ -107,8 +114,8 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
     formatter.setMinimumFractionDigits(2);
     formatter.setMaximumFractionDigits(2);
 
-    state.setTotalSaved("$" + formatter.format(outputData.getTotalSaved()));
-    state.setSavingsGoal("$" + formatter.format(outputData.getSavingsGoal()));
+    state.setTotalSaved(formatter.format(outputData.getTotalSaved()));
+    state.setSavingsGoal(formatter.format(outputData.getSavingsGoal()));
 
     state.setOnTrack(outputData.isOnTrack());
     state.setUserProgress(outputData.getUserProgress());
@@ -119,12 +126,12 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
       state.setWeeklyRequired("");
       state.setWeeklyPace("");
     } else {
-      state.setWeeklyRequired("$" + formatter.format(outputData.getWeeklyRequired()));
-      state.setWeeklyPace("$" + formatter.format(outputData.getWeeklyPace()));
+      state.setWeeklyRequired(formatter.format(outputData.getWeeklyRequired()));
+      state.setWeeklyPace(formatter.format(outputData.getWeeklyPace()));
     }
 
-    state.setGroupSaved("$" + formatter.format(outputData.getGroupSaved()));
-    state.setGroupGoal("$" + formatter.format(outputData.getGroupGoal()));
+    state.setGroupSaved(formatter.format(outputData.getGroupSaved()));
+    state.setGroupGoal(formatter.format(outputData.getGroupGoal()));
     state.setGroupProgress(outputData.getGroupProgress());
     state.setGroupGoalReached(outputData.isGroupGoalReached());
     state.setStatusMessage("Contribution Saved");

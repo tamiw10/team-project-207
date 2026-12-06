@@ -117,8 +117,8 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     if (!displayedTrips.equals(state.getTrips())) {
       displayedTrips = state.getTrips();
       updatingPickers = true;
-      trips.setModel(
-          new DefaultComboBoxModel<>(displayedTrips.toArray(new DailyBudgetTripChoice[0])));
+      trips.setModel(new DefaultComboBoxModel<>(
+          displayedTrips.toArray(new DailyBudgetTripChoice[0])));
       updatingPickers = false;
       selectTrip();
       return;
