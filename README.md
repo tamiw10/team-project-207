@@ -37,7 +37,7 @@ A **user** signs up with a username and password. A user can create a **trip** b
 1. **Create and share a trip.** As a group trip organizer, I want to create a trip and invite my friends to it at the same time, so that we can all plan and track the same trip together.
 2. **Save up together.** As a trip member, I want to log what I put aside and be told whether I am saving fast enough, so that I reach my savings goal before the trip starts.
 3. **Log spending in any currency.** As a traveller, I want to log what I spend in whatever currency I paid in, so that the group has one record of spending in our home currency.
-4. **Stay on budget each day.** As a traveller, I want to see how much the group can still spend today, counting what was left over or overspent on earlier days, and whether we are heading over budget for the whole trip, so that we know whether we need to cut back.
+4. **Stay on budget each day.** As a traveller, I want to see how much our group can still spend today, factoring in any surplus or shortfall from earlier days, so we can cut back if our current spending pace would put us over our trip budget.
 5. **Decide what to do.** As a trip member, I want to suggest activity ideas for each day and spend my votes on them, so that we spend our time on what the group wants most.
 
 ---
