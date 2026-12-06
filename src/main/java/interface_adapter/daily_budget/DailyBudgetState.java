@@ -66,6 +66,7 @@ public final class DailyBudgetState {
   public static final class BudgetSummary {
     private final String date;
     private final String dailyBudget;
+    private final String averageContributionPerMember;
     private final String allowance;
     private final String carryOver;
     private final String spent;
@@ -84,7 +85,8 @@ public final class DailyBudgetState {
      * Creates and {@link BudgetSummary} of trip for Daily Budget use case.
      *
      * @param date date of trip that budget is for
-     * @param dailyBudget budget set for {@param date}
+     * @param dailyBudget the member's daily budget
+     * @param averageContributionPerMember logged contributions divided by trip members
      * @param allowance what is allowed to be spent
      * @param carryOver whatever was left unspent on earlier dates minus what was overspent
      * @param spent what was spent on {@param date}
@@ -99,12 +101,14 @@ public final class DailyBudgetState {
      * @param dayOverBudget amount user has gone over that day's budget so far
      * @param tripOverBudget amount user has gone over the trip's budget so far
      */
-    public BudgetSummary(String date, String dailyBudget, String allowance, String carryOver,
+    public BudgetSummary(String date, String dailyBudget, String averageContributionPerMember,
+        String allowance, String carryOver,
         String spent, String remaining, String dayOverage, String projectedCost,
         String totalBudget, String projectedOverage, java.util.List<String> categoryLines,
         int dailyProgress, int tripProgress, boolean dayOverBudget, boolean tripOverBudget) {
       this.date = date;
       this.dailyBudget = dailyBudget;
+      this.averageContributionPerMember = averageContributionPerMember;
       this.allowance = allowance;
       this.carryOver = carryOver;
       this.spent = spent;
@@ -126,6 +130,10 @@ public final class DailyBudgetState {
 
     public String getDailyBudget() {
       return dailyBudget;
+    }
+
+    public String getAverageContributionPerMember() {
+      return averageContributionPerMember;
     }
 
     public String getAllowance() {

@@ -76,6 +76,7 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
     return new DailyBudgetState.BudgetSummary(
         data.getDate().toString(),
         data.getDailyBudget().stripTrailingZeros().toPlainString(),
+        money(data.getAverageContributionPerMember(), currency),
         money(data.getAllowance(), currency),
         money(data.getCarryOver(), currency),
         money(data.getSpent(), currency),

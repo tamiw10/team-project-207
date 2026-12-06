@@ -24,6 +24,9 @@ public class Trip {
   private double dailyBudget;
   private final List<String> memberUsernames = new ArrayList<>();
   private final Map<String, Double> savingsGoals = new LinkedHashMap<>();
+  private final Map<String, Double> memberDailyBudgets = new LinkedHashMap<>();
+  private final Map<String, Map<LocalDate, Double>> memberDailyBudgetsByDate =
+      new LinkedHashMap<>();
 
   /**
    * Creates a trip with its owner as the only member.
@@ -101,6 +104,114 @@ public class Trip {
    */
   public void setDailyBudget(double dailyBudget) {
     this.dailyBudget = Validation.requireNonNegative(dailyBudget, "Daily budget");
+  }
+
+  /**
+   * Returns a member's daily budget, defaulting to an equal share of the group budget.
+   *
+   * @param username the member
+   * @return the member's daily budget in the trip's home currency
+   */
+  public double getDailyBudget(String username) {
+    if (!hasMember(username)) {
+      throw new IllegalArgumentException(username + " is not a member of this trip");
+    }
+    return memberDailyBudgets.getOrDefault(
+        username, dailyBudget / Math.max(memberUsernames.size(), 1));
+  }
+
+  /**
+   * Returns this member's budget for a date, falling back to their daily default.
+   *
+   * @param username the member
+   * @param date the trip date
+   * @return the member's budget for that date
+   */
+  public double getDailyBudget(String username, LocalDate date) {
+    if (!containsDate(date)) {
+      throw new IllegalArgumentException("Budget date must be within the trip");
+    }
+    final Map<LocalDate, Double> datedBudgets = memberDailyBudgetsByDate.get(username);
+    return datedBudgets == null
+        ? getDailyBudget(username)
+        : datedBudgets.getOrDefault(date, getDailyBudget(username));
+  }
+
+  /**
+   * Sets this member's budget for one date.
+   *
+   * @param username the member
+   * @param date the trip date
+   * @param amount the budget in the trip's home currency
+   */
+  public void setDailyBudget(String username, LocalDate date, double amount) {
+    if (!hasMember(username)) {
+      throw new IllegalArgumentException(username + " is not a member of this trip");
+    }
+    if (!containsDate(date)) {
+      throw new IllegalArgumentException("Budget date must be within the trip");
+    }
+    memberDailyBudgetsByDate.computeIfAbsent(username, key -> new LinkedHashMap<>())
+        .put(date, Validation.requireNonNegative(amount, "Daily budget"));
+  }
+
+  /**
+   * Reports whether this member has a saved override for the date.
+   *
+   * @param username the member
+   * @param date the trip date
+   * @return whether a date-specific budget has been saved
+   */
+  public boolean hasDailyBudget(String username, LocalDate date) {
+    final Map<LocalDate, Double> datedBudgets = memberDailyBudgetsByDate.get(username);
+    return datedBudgets != null && datedBudgets.containsKey(date);
+  }
+
+  /**
+   * Removes a saved date override so the member's default budget applies again.
+   *
+   * @param username the member
+   * @param date the trip date
+   */
+  public void clearDailyBudget(String username, LocalDate date) {
+    final Map<LocalDate, Double> datedBudgets = memberDailyBudgetsByDate.get(username);
+    if (datedBudgets != null) {
+      datedBudgets.remove(date);
+      if (datedBudgets.isEmpty()) {
+        memberDailyBudgetsByDate.remove(username);
+      }
+    }
+  }
+
+  /**
+   * Sets a member's personal daily budget.
+   *
+   * @param username the member
+   * @param amount the daily amount in the trip's home currency
+   */
+  public void setDailyBudget(String username, double amount) {
+    if (!hasMember(username)) {
+      throw new IllegalArgumentException(username + " is not a member of this trip");
+    }
+    memberDailyBudgets.put(username, Validation.requireNonNegative(amount, "Daily budget"));
+  }
+
+  /** Returns the personal daily budgets that have been explicitly set. */
+  public Map<String, Double> getMemberDailyBudgets() {
+    return Collections.unmodifiableMap(memberDailyBudgets);
+  }
+
+  /**
+   * Returns a read-only copy of the saved member and date budget overrides.
+   *
+   * @return a map of members to their date-specific budgets
+   */
+  public Map<String, Map<LocalDate, Double>> getMemberDailyBudgetsByDate() {
+    final Map<String, Map<LocalDate, Double>> copy = new LinkedHashMap<>();
+    for (Map.Entry<String, Map<LocalDate, Double>> entry : memberDailyBudgetsByDate.entrySet()) {
+      copy.put(entry.getKey(), Collections.unmodifiableMap(entry.getValue()));
+    }
+    return Collections.unmodifiableMap(copy);
   }
 
   /**

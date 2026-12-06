@@ -1,5 +1,6 @@
 package use_case.daily_budget;
 
+import entity.Contribution;
 import entity.Expense;
 import entity.ExpenseCategory;
 import entity.Trip;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** Views a trip day's budget and lets trip members change the daily budget. */
+/** Views a member's trip-day budget and lets them change their personal daily budget. */
 public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
   private final DailyBudgetDataAccessInterface trips;
   private final Supplier<String> currentUsername;
@@ -96,7 +97,8 @@ public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
       return;
     }
 
-    if (!trips.updateDailyBudget(trip, budget)) {
+    final String username = currentUsername.get();
+    if (!trips.updateDailyBudget(trip, username, input.getDay().getDate(), budget)) {
       presenter.showError("Could not save the daily budget. Please try again.");
       return;
     }
@@ -118,16 +120,36 @@ public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
     return trip;
   }
 
-  /** Calculates carry-over and projects trip spending through the selected day. */
+  /** Divides shared trip expenses among members, then calculates the selected member's totals. */
   private DailyBudgetOutputData summarize(Trip trip, LocalDate date) {
-    final BigDecimal budget = BigDecimal.valueOf(trip.getDailyBudget());
+    final String username = currentUsername.get();
+    final BigDecimal budget = BigDecimal.valueOf(trip.getDailyBudget(username, date))
+        .setScale(2, RoundingMode.HALF_UP);
+    BigDecimal contributions = BigDecimal.ZERO;
+    for (Contribution contribution : trips.getContributions(trip.getId())) {
+      contributions = contributions.add(BigDecimal.valueOf(contribution.getAmount()));
+    }
+    final BigDecimal averageContribution = contributions
+        .divide(BigDecimal.valueOf(trip.getMemberUsernames().size()), 2, RoundingMode.HALF_UP);
     final Map<ExpenseCategory, BigDecimal> categories = new EnumMap<>(ExpenseCategory.class);
     BigDecimal spentBefore = BigDecimal.ZERO;
     BigDecimal spentToday = BigDecimal.ZERO;
+    BigDecimal budgetBefore = BigDecimal.ZERO;
+    BigDecimal totalBudget = BigDecimal.ZERO;
+    for (LocalDate tripDate : trip.getDates()) {
+      final BigDecimal dateBudget = BigDecimal.valueOf(trip.getDailyBudget(username, tripDate))
+          .setScale(2, RoundingMode.HALF_UP);
+      totalBudget = totalBudget.add(dateBudget);
+      if (tripDate.isBefore(date)) {
+        budgetBefore = budgetBefore.add(dateBudget);
+      }
+    }
+    final BigDecimal memberCount = BigDecimal.valueOf(trip.getMemberUsernames().size());
 
     for (Expense expense : trips.getExpenses(trip.getId())) {
       final LocalDate expenseDate = expense.getDate();
-      final BigDecimal amount = BigDecimal.valueOf(expense.getAmountInHomeCurrency());
+      final BigDecimal amount = BigDecimal.valueOf(expense.getAmountInHomeCurrency())
+          .divide(memberCount, 2, RoundingMode.HALF_UP);
       if (expenseDate.equals(date)) {
         spentToday = spentToday.add(amount);
         categories.merge(expense.getCategory(), amount, BigDecimal::add);
@@ -136,16 +158,15 @@ public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
       }
     }
 
-    final long earlierDays = ChronoUnit.DAYS.between(trip.getStartDate(), date);
     final BigDecimal tripDays =
         BigDecimal.valueOf(ChronoUnit.DAYS.between(trip.getStartDate(), trip.getEndDate()) + 1);
-    final BigDecimal carryOver = budget.multiply(
-        BigDecimal.valueOf(earlierDays)).subtract(spentBefore);
+    final BigDecimal carryOver = budgetBefore.subtract(spentBefore);
     final BigDecimal projectedCost = spentBefore.add(spentToday).multiply(tripDays)
-        .divide(BigDecimal.valueOf(earlierDays + 1), MathContext.DECIMAL128);
+        .divide(BigDecimal.valueOf(ChronoUnit.DAYS.between(trip.getStartDate(), date) + 1),
+            MathContext.DECIMAL128);
 
     return new DailyBudgetOutputData(
-        date, trip.getHomeCurrency(), budget, carryOver, spentToday, categories,
-        projectedCost, budget.multiply(tripDays));
+        date, trip.getHomeCurrency(), budget, averageContribution, carryOver, spentToday, categories,
+        projectedCost, totalBudget);
   }
 }

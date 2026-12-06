@@ -145,18 +145,20 @@ class DailyBudgetInteractorTest {
 
     final DailyBudgetOutputData summary = result();
     assertTrue(presenter.updated);
-    assertAmount("420.00", summary.getAllowance());
-    assertAmount("377.00", summary.getRemaining());
-    assertAmount("780.50", summary.getProjectedCost());
-    assertAmount("2100.00", summary.getTotalBudget());
+    assertAmount("335.00", summary.getAllowance());
+    assertAmount("313.50", summary.getRemaining());
+    assertAmount("390.25", summary.getProjectedCost());
+    assertAmount("1050.00", summary.getTotalBudget());
 
     final JsonFileTripDataAccess reopened = new JsonFileTripDataAccess(path);
-    assertEquals(300.0, reopened.getTrip(TRIP_ID).getDailyBudget());
+    assertEquals(250.0, reopened.getTrip(TRIP_ID).getDailyBudget());
+    assertEquals(300.0, reopened.getTrip(TRIP_ID).getDailyBudget(username, START.plusDays(1)));
+    assertEquals(125.0, reopened.getTrip(TRIP_ID).getDailyBudget(username, START));
     assertEquals(500.0, reopened.getTrip(TRIP_ID).getSavingsGoal(username));
     final DailyBudgetInteractor otherMember =
         new DailyBudgetInteractor(reopened, () -> "casey", presenter);
     otherMember.execute(day(0));
-    assertAmount("300.00", result().getAllowance());
+    assertAmount("125.00", result().getAllowance());
     assertFalse(presenter.updated);
   }
 
@@ -165,7 +167,7 @@ class DailyBudgetInteractorTest {
     interactor.changeBudget(new ChangeBudgetInputData(day(0), "0"));
 
     assertAmount("0.00", result().getTotalBudget());
-    assertEquals(0.0, storage.getTrip(TRIP_ID).getDailyBudget());
+    assertEquals(0.0, storage.getTrip(TRIP_ID).getDailyBudget(username, START));
   }
 
 
@@ -173,7 +175,7 @@ class DailyBudgetInteractorTest {
   void roundsBudgetToTheNearestCent() {
     interactor.changeBudget(new ChangeBudgetInputData(day(0), "123.456"));
 
-    assertEquals(123.46, storage.getTrip(TRIP_ID).getDailyBudget());
+    assertEquals(123.46, storage.getTrip(TRIP_ID).getDailyBudget(username, START));
     assertAmount("864.22", result().getTotalBudget());
   }
 

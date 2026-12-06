@@ -12,6 +12,7 @@ public final class DailyBudgetOutputData {
   private final LocalDate date;
   private final String currency;
   private final BigDecimal dailyBudget;
+  private final BigDecimal averageContributionPerMember;
   private final BigDecimal carryOver;
   private final BigDecimal spent;
   private final Map<ExpenseCategory, BigDecimal> categoryTotals;
@@ -23,17 +24,19 @@ public final class DailyBudgetOutputData {
    *
    * @param date the selected trip day
    * @param currency the trip's home currency code
-   * @param dailyBudget the shared budget per day
+   * @param dailyBudget this member's daily budget
+   * @param averageContributionPerMember logged trip contributions divided by trip members
    * @param carryOver the balance from earlier days, negative if overspent
    * @param spent the amount spent on the selected day
    * @param categoryTotals spending on the selected day by category
    * @param projectedCost the estimated full trip cost based on spending through the selected day
-   * @param totalBudget the daily budget multiplied by the number of trip days
+   * @param totalBudget this member's daily budget multiplied by the number of trip days
    */
   public DailyBudgetOutputData(
       LocalDate date,
       String currency,
       BigDecimal dailyBudget,
+      BigDecimal averageContributionPerMember,
       BigDecimal carryOver,
       BigDecimal spent,
       Map<ExpenseCategory, BigDecimal> categoryTotals,
@@ -42,6 +45,7 @@ public final class DailyBudgetOutputData {
     this.date = date;
     this.currency = currency;
     this.dailyBudget = dailyBudget;
+    this.averageContributionPerMember = averageContributionPerMember;
     this.carryOver = carryOver;
     this.spent = spent;
     final Map<ExpenseCategory, BigDecimal> categories = new EnumMap<>(ExpenseCategory.class);
@@ -70,12 +74,17 @@ public final class DailyBudgetOutputData {
   }
 
   /**
-   * Returns the shared budget per day.
+   * Returns this member's budget per day.
    *
-   * @return the shared budget per day
+   * @return this member's budget per day
    */
   public BigDecimal getDailyBudget() {
     return dailyBudget;
+  }
+
+  /** Returns the total logged contributions divided equally among trip members. */
+  public BigDecimal getAverageContributionPerMember() {
+    return averageContributionPerMember;
   }
 
   /**
@@ -142,7 +151,7 @@ public final class DailyBudgetOutputData {
   }
 
   /**
-   * Returns the budget for the full trip.
+   * Returns this member's budget for the full trip.
    *
    * @return the budget for the full trip
    */

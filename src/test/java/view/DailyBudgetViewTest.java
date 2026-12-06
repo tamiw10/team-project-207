@@ -49,12 +49,15 @@ class DailyBudgetViewTest {
       dayPicker.setSelectedItem(start.plusDays(1));
 
       final JLabel dailyWarning = label(view, "Over the day's allowance by 40.00 CAD");
-      final JLabel projectionWarning = label(view, "Projected to go over the trip budget by 60.00 CAD");
+      final JLabel projectionWarning = label(view,
+          "Projected to go over your trip budget by 60.00 CAD");
       assertTrue(dailyWarning.getFont().isBold());
       assertTrue(projectionWarning.getFont().isBold());
-      assertNotEquals(label(view, "Spent: 180.00 CAD").getForeground(), dailyWarning.getForeground());
+      assertNotEquals(label(view, "Your share spent: 180.00 CAD").getForeground(),
+          dailyWarning.getForeground());
 
-      final JTextField budgetField = (JTextField) label(view, "Daily budget").getLabelFor();
+      final JTextField budgetField =
+          (JTextField) label(view, "Your budget for this day").getLabelFor();
       final JButton updateButton = components(view)
           .filter(JButton.class::isInstance)
           .map(JButton.class::cast)
@@ -64,16 +67,16 @@ class DailyBudgetViewTest {
       updateButton.doClick(0);
 
       label(view, "Daily budget must be a number (0 or more).");
-      label(view, "Projected trip cost: 360.00 CAD of 300.00 CAD");
+      label(view, "Your projected trip cost: 360.00 CAD of 300.00 CAD");
       assertEquals("abc", budgetField.getText());
-      assertEquals(100.0, storage.getTrip("tokyo").getDailyBudget());
+      assertEquals(100.0, storage.getTrip("tokyo").getDailyBudget("alex", start.plusDays(1)));
 
       budgetField.setText("150");
       updateButton.doClick(0);
       label(view, "Daily budget updated.");
-      label(view, "Allowed: 240.00 CAD");
-      label(view, "Projected trip cost: 360.00 CAD of 450.00 CAD");
-      assertEquals(150.0, storage.getTrip("tokyo").getDailyBudget());
+      label(view, "Allowed: 190.00 CAD");
+      label(view, "Your projected trip cost: 360.00 CAD of 350.00 CAD");
+      assertEquals(150.0, storage.getTrip("tokyo").getDailyBudget("alex", start.plusDays(1)));
     });
   }
 
