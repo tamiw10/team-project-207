@@ -13,7 +13,7 @@ public interface LogContributionOutputBoundary {
    *
    * @param trips list of trips that user is a part of
    */
-  void showTrips(List<LogContributionTripOption> trips);
+  void showTrips(List<LogContributionTripOptionOutputData> trips);
 
   /**
    * Prepares the view model when the trip has been selected.

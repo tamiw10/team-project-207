@@ -9,13 +9,13 @@ public class LogContributionViewModel {
   public static String VIEW_NAME = "log a contribution";
 
   private final List<LogContributionViewModelListener> listeners = new ArrayList<>();
-  private LogContributionState state = new LogContributionState();
+  private LogContributionViewModelState state = new LogContributionViewModelState();
 
-  public LogContributionState getState() {
+  public LogContributionViewModelState getState() {
     return state;
   }
 
-  public void setState(LogContributionState state) {
+  public void setState(LogContributionViewModelState state) {
     this.state = state;
   }
 

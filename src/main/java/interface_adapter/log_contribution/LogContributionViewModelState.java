@@ -6,9 +6,9 @@ import java.util.List;
  * View state for Use Case 2: Log a Savings Contribution.
  * Held by {@link LogContributionViewModel} and rendered by {@link view.LogContributionView}.
  */
-public class LogContributionState {
+public class LogContributionViewModelState {
 
-  private List<LogContributionTripChoice> trips = List.of();
+  private List<LogContributionViewModelTripChoice> trips = List.of();
   private String tripId = "";
   private String tripName = "";
   private String homeCurrency = "CAD";
@@ -38,11 +38,11 @@ public class LogContributionState {
   private boolean clearForm = false;
 
   // Getters and setters
-  public List<LogContributionTripChoice> getTrips() {
+  public List<LogContributionViewModelTripChoice> getTrips() {
     return trips;
   }
 
-  public void setTrips(List<LogContributionTripChoice> trips) {
+  public void setTrips(List<LogContributionViewModelTripChoice> trips) {
     this.trips = List.copyOf(trips);
   } // making this a copy for some reason....
 

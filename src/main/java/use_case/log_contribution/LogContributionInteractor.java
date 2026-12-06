@@ -153,12 +153,12 @@ public class LogContributionInteractor implements LogContributionInputBoundary {
       return;
     }
 
-    final List<LogContributionTripOption> options = new ArrayList<>();
+    final List<LogContributionTripOptionOutputData> options = new ArrayList<>();
     final String currentTripId = tripDataAccessObject.getCurrentTripId();
 
     for (Trip trip : tripDataAccessObject.getTripsForMember(username)) {
-      final LogContributionTripOption option =
-          new LogContributionTripOption(
+      final LogContributionTripOptionOutputData option =
+          new LogContributionTripOptionOutputData(
               trip.getId(),
               trip.getName() + " — " + trip.getDestination());
 

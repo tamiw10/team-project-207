@@ -1,7 +1,7 @@
 package interface_adapter.log_contribution;
 
 /** A trip choice for use case 2: Log a Savings Contribution. */
-public class LogContributionTripChoice {
+public class LogContributionViewModelTripChoice {
   private final String id;
   private final String label;
 
@@ -11,7 +11,7 @@ public class LogContributionTripChoice {
    * @param id id of the trip
    * @param label text displayed to user for this trip option
    */
-  public LogContributionTripChoice(String id, String label) {
+  public LogContributionViewModelTripChoice(String id, String label) {
     this.id = id;
     this.label = label;
   }
