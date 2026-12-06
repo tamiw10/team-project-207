@@ -7,7 +7,6 @@ import interface_adapter.daily_budget.DailyBudgetTripChoice;
 import interface_adapter.daily_budget.DailyBudgetViewModel;
 import interface_adapter.daily_budget.DailyBudgetViewModelListener;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -26,8 +25,6 @@ import javax.swing.JTextField;
 
 /** Lets a signed-in member view a day and change the trip's daily budget. */
 public final class DailyBudgetView extends JPanel implements DailyBudgetViewModelListener {
-  private static final Color ERROR_COLOR = new Color(165, 27, 41);
-
   private final DailyBudgetViewModel model;
   private DailyBudgetController controller;
   private Runnable backAction = () -> {};
@@ -193,16 +190,16 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     dailyCard.add(new JLabel("Allowed: " + data.getAllowance()));
     dailyCard.add(
         new JLabel(
-            "Daily target: "
+            "Daily budget: "
                 + data.getDailyBudget()
                 + "   ·   Carry-over: "
                 + data.getCarryOver()));
     dailyCard.add(progressBar(data.getDailyProgress(), data.isDayOverBudget()));
-    dailyCard.add(new JLabel("Spent today: " + data.getSpent()));
+    dailyCard.add(new JLabel("Spent: " + data.getSpent()));
     if (data.isDayOverBudget()) {
       addWarning(dailyCard, "Over the day's allowance by " + data.getDayOverage());
     } else {
-      dailyCard.add(emphasized("Remaining today: " + data.getRemaining()));
+      dailyCard.add(new JLabel("Left: " + data.getRemaining()));
     }
     summary.add(dailyCard);
     addSectionSpace();
@@ -227,9 +224,9 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
             "Projected trip cost: " + data.getProjectedCost() + " of " + data.getTotalBudget()));
     tripCard.add(progressBar(data.getTripProgress(), data.isTripOverBudget()));
     if (data.isTripOverBudget()) {
-      addWarning(tripCard, "Projected over budget by " + data.getProjectedOverage());
+      addWarning(tripCard, "Projected to go over the trip budget by " + data.getProjectedOverage());
     } else {
-      tripCard.add(new JLabel("On pace to stay within the trip budget."));
+      tripCard.add(new JLabel("Within the trip budget at this pace."));
     }
     summary.add(tripCard);
     refreshSummary();
@@ -267,15 +264,8 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
 
   /** Displays feedback using the error color when the request failed. */
   private void showFeedback(String message, boolean error) {
-    feedback.setForeground(error ? ERROR_COLOR : getForeground());
+    feedback.setForeground(error ? Theme.ERROR : getForeground());
     feedback.setText(message);
-  }
-
-  /** Adds a highlighted warning to the budget summary. */
-  private void addWarning(String message) {
-    final JLabel label = emphasized(message);
-    label.setForeground(ERROR_COLOR);
-    summary.add(label);
   }
 
   private static void addWarning(JPanel parent, String message) {
