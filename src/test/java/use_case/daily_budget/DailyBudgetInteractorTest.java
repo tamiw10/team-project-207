@@ -272,12 +272,12 @@ class DailyBudgetInteractorTest {
 
   private static final class RecordingPresenter implements DailyBudgetOutputBoundary {
     private DailyBudgetOutputData summary;
-    private List<DailyBudgetTripOption> trips;
+    private List<DailyBudgetTripOptionOutputData> trips;
     private String error;
     private boolean updated;
 
     @Override
-    public void showTrips(List<DailyBudgetTripOption> options) {
+    public void showTrips(List<DailyBudgetTripOptionOutputData> options) {
       trips = options;
     }
 

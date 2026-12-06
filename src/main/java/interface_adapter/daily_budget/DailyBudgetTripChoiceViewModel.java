@@ -3,7 +3,7 @@ package interface_adapter.daily_budget;
 import java.time.LocalDate;
 
 /** A trip choice formatted for the daily budget screen. */
-public final class DailyBudgetTripChoice {
+public final class DailyBudgetTripChoiceViewModel {
   private final String id;
   private final String label;
   private final LocalDate start;
@@ -17,7 +17,7 @@ public final class DailyBudgetTripChoice {
    * @param start the first day of the trip
    * @param end the last day of the trip, inclusive
    */
-  public DailyBudgetTripChoice(String id, String label, LocalDate start, LocalDate end) {
+  public DailyBudgetTripChoiceViewModel(String id, String label, LocalDate start, LocalDate end) {
     this.id = id;
     this.label = label;
     this.start = start;

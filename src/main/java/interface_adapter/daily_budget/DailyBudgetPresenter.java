@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import use_case.daily_budget.DailyBudgetOutputBoundary;
 import use_case.daily_budget.DailyBudgetOutputData;
-import use_case.daily_budget.DailyBudgetTripOption;
+import use_case.daily_budget.DailyBudgetTripOptionOutputData;
 
 /** Updates the budget screen after a request succeeds or fails. */
 public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
@@ -28,11 +28,11 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
    * @param trips the member's available trips
    */
   @Override
-  public void showTrips(List<DailyBudgetTripOption> trips) {
-    final List<DailyBudgetTripChoice> choices = new ArrayList<>();
-    for (DailyBudgetTripOption trip : trips) {
+  public void showTrips(List<DailyBudgetTripOptionOutputData> trips) {
+    final List<DailyBudgetTripChoiceViewModel> choices = new ArrayList<>();
+    for (DailyBudgetTripOptionOutputData trip : trips) {
       choices.add(
-          new DailyBudgetTripChoice(trip.getId(), trip.toString(), trip.getStart(), trip.getEnd()));
+          new DailyBudgetTripChoiceViewModel(trip.getId(), trip.toString(), trip.getStart(), trip.getEnd()));
     }
     show(new DailyBudgetState(choices, null, "", false));
   }

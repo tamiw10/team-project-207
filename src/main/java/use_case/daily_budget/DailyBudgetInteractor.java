@@ -42,12 +42,12 @@ public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
   @Override
   public void open() {
     final String username = currentUsername.get();
-    final List<DailyBudgetTripOption> options = new ArrayList<>();
+    final List<DailyBudgetTripOptionOutputData> options = new ArrayList<>();
     if (username != null) {
       final String currentTripId = trips.getCurrentTripId();
       for (Trip trip : trips.getTripsForMember(username)) {
-        final DailyBudgetTripOption option =
-            new DailyBudgetTripOption(
+        final DailyBudgetTripOptionOutputData option =
+            new DailyBudgetTripOptionOutputData(
                 trip.getId(),
                 trip.getName() + " — " + trip.getDestination(),
                 trip.getStartDate(),

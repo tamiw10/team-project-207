@@ -4,7 +4,7 @@ import java.util.List;
 
 /** The visible trip choices, last valid summary, and feedback. */
 public final class DailyBudgetState {
-  private final List<DailyBudgetTripChoice> trips;
+  private final List<DailyBudgetTripChoiceViewModel> trips;
   private final BudgetSummary summary;
   private final String message;
   private final boolean error;
@@ -18,7 +18,7 @@ public final class DailyBudgetState {
    * @param error whether the feedback describes a failure
    */
   DailyBudgetState(
-      List<DailyBudgetTripChoice> trips, BudgetSummary summary, String message, boolean error) {
+      List<DailyBudgetTripChoiceViewModel> trips, BudgetSummary summary, String message, boolean error) {
     this.trips = List.copyOf(trips);
     this.summary = summary;
     this.message = message;
@@ -30,7 +30,7 @@ public final class DailyBudgetState {
    *
    * @return the available trip choices
    */
-  public List<DailyBudgetTripChoice> getTrips() {
+  public List<DailyBudgetTripChoiceViewModel> getTrips() {
     return trips;
   }
 
