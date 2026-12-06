@@ -2,6 +2,7 @@ package view;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.add_expense.AddExpenseState;
+import interface_adapter.add_expense.AddExpenseState.DayOption;
 import interface_adapter.add_expense.AddExpenseState.ExpenseRow;
 import interface_adapter.add_expense.AddExpenseState.TripOption;
 import interface_adapter.add_expense.AddExpenseViewModel;
@@ -47,6 +48,8 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
   private static final int LIST_WIDTH = 760;
   private static final int VISIBLE_ROWS = 4;
   private static final int TRIP_PICKER_WIDTH = 240;
+  private static final int DAY_PICKER_WIDTH = 200;
+  private static final String ALL_DAYS = "All days";
 
   private final AddExpenseViewModel addExpenseViewModel;
   private LogExpenseController logExpenseController;
@@ -66,6 +69,8 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
   private final JButton backButton = new JButton("Back");
   private final JLabel statusLabel = new JLabel(" ");
   private final JLabel expenseCount = new JLabel();
+  private final JComboBox<Object> dayBox = new JComboBox<>();
+  private boolean updatingDays = false;
   private final JPanel expenseList = new JPanel();
 
   /**
@@ -114,6 +119,13 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
               && selected != null
               && !selected.getId().equals(state.getTripId())) {
             logExpenseController.selectTrip(state.getUsername(), selected.getId());
+          }
+        });
+
+    dayBox.addActionListener(
+        evt -> {
+          if (!updatingDays) {
+            refreshExpenseList(addExpenseViewModel.getState());
           }
         });
 
@@ -189,10 +201,22 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
     expenseCount.setForeground(Theme.SKY_DARK);
     expenseCount.setFont(expenseCount.getFont().deriveFont(Font.BOLD));
 
+    dayBox.setPreferredSize(new Dimension(DAY_PICKER_WIDTH, dayBox.getPreferredSize().height));
+    final JPanel dayFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, GAP, 0));
+    dayFilter.setOpaque(false);
+    dayFilter.add(Box.createHorizontalStrut(GAP));
+    dayFilter.add(new JLabel("Day"));
+    dayFilter.add(dayBox);
+
+    final JPanel titleLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    titleLeft.setOpaque(false);
+    titleLeft.add(expensesTitle);
+    titleLeft.add(dayFilter);
+
     final JPanel titleRow = new JPanel(new BorderLayout());
     titleRow.setOpaque(false);
     titleRow.setBorder(BorderFactory.createEmptyBorder(GAP, 0, 0, 0));
-    titleRow.add(expensesTitle, BorderLayout.WEST);
+    titleRow.add(titleLeft, BorderLayout.WEST);
     titleRow.add(expenseCount, BorderLayout.EAST);
 
     expenseList.setOpaque(false);
@@ -242,7 +266,9 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
     final JLabel description = new JLabel(expense.getDescription());
     description.setFont(description.getFont().deriveFont(Font.BOLD));
     text.add(description);
-    text.add(new JLabel("Paid by " + payer));
+    final JLabel details = new JLabel(expense.getDateLabel() + "  \u00b7  Paid by " + payer);
+    details.setForeground(Theme.SKY_DARK);
+    text.add(details);
 
     final JLabel amount = new JLabel(expense.getAmountInHomeCurrency());
     amount.setForeground(Theme.SKY_DARK);
@@ -271,6 +297,72 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
     } finally {
       updatingTrips = false;
     }
+  }
+
+  /**
+   * Refills the day filter with the days that have expenses. The chosen day is kept if it still
+   * has expenses; otherwise the filter goes back to "All days". It also goes back to "All days"
+   * after an expense is saved, so the new expense is always visible.
+   */
+  private void refreshDayPicker(AddExpenseState state) {
+    final String selectedKey = state.isClearForm() ? null : selectedDayKey();
+    updatingDays = true;
+    try {
+      dayBox.removeAllItems();
+      dayBox.addItem(ALL_DAYS);
+      dayBox.setSelectedIndex(0);
+      for (DayOption option : state.getDayOptions()) {
+        dayBox.addItem(option);
+        if (option.getKey().equals(selectedKey)) {
+          dayBox.setSelectedItem(option);
+        }
+      }
+    } finally {
+      updatingDays = false;
+    }
+  }
+
+  /** Returns the {@code YYYY-MM-DD} key of the chosen day, or {@code null} for "All days". */
+  private String selectedDayKey() {
+    final Object selected = dayBox.getSelectedItem();
+    return selected instanceof DayOption ? ((DayOption) selected).getKey() : null;
+  }
+
+  /** Shows the expenses for the chosen day, or all of them, with a matching count and total. */
+  private void refreshExpenseList(AddExpenseState state) {
+    final Object selected = dayBox.getSelectedItem();
+    final String dayKey = selectedDayKey();
+
+    final List<ExpenseRow> shown = new ArrayList<>();
+    for (ExpenseRow row : state.getExpenses()) {
+      if (dayKey == null || dayKey.equals(row.getDayKey())) {
+        shown.add(row);
+      }
+    }
+
+    final int count = shown.size();
+    final String countText = count + (count == 1 ? " expense" : " expenses");
+    if (selected instanceof DayOption) {
+      expenseCount.setText(
+          countText + " \u00b7 " + ((DayOption) selected).getTotal() + " "
+              + state.getHomeCurrency());
+    } else {
+      expenseCount.setText(countText + " in " + state.getHomeCurrency());
+    }
+
+    expenseList.removeAll();
+    if (count == 0) {
+      final JLabel empty = new JLabel("No expenses logged yet.");
+      empty.setForeground(Theme.SKY_DARK);
+      empty.setAlignmentX(Component.LEFT_ALIGNMENT);
+      expenseList.add(empty);
+    }
+    for (ExpenseRow row : shown) {
+      expenseList.add(buildRow(row));
+      expenseList.add(Box.createVerticalStrut(GAP / 2));
+    }
+    expenseList.revalidate();
+    expenseList.repaint();
   }
 
   /** Refills the category picker when the offered categories change, keeping the selection. */
@@ -349,22 +441,7 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
       }
     }
 
-    final int count = state.getExpenses().size();
-    expenseCount.setText(
-        count + (count == 1 ? " expense" : " expenses") + " in " + state.getHomeCurrency());
-
-    expenseList.removeAll();
-    if (count == 0) {
-      final JLabel empty = new JLabel("No expenses logged yet.");
-      empty.setForeground(Theme.SKY_DARK);
-      empty.setAlignmentX(Component.LEFT_ALIGNMENT);
-      expenseList.add(empty);
-    }
-    for (ExpenseRow row : state.getExpenses()) {
-      expenseList.add(buildRow(row));
-      expenseList.add(Box.createVerticalStrut(GAP / 2));
-    }
-    expenseList.revalidate();
-    expenseList.repaint();
+    refreshDayPicker(state);
+    refreshExpenseList(state);
   }
 }

@@ -12,6 +12,8 @@ public class AddExpenseState {
     private final String description;
     private final String payer;
     private final String amountInHomeCurrency;
+    private final String dayKey;
+    private final String dateLabel;
 
     /**
      * Creates a table row for an expense.
@@ -19,11 +21,38 @@ public class AddExpenseState {
      * @param description formatted description, including original foreign amount if applicable
      * @param payer username of the member who paid
      * @param amountInHomeCurrency formatted amount in the trip's home currency
+     * @param dayKey the expense date as {@code YYYY-MM-DD}, used to filter by day
+     * @param dateLabel the expense date formatted for display, such as "Sat, Jun 6, 2026"
      */
-    public ExpenseRow(String description, String payer, String amountInHomeCurrency) {
+    public ExpenseRow(
+        String description,
+        String payer,
+        String amountInHomeCurrency,
+        String dayKey,
+        String dateLabel) {
       this.description = description;
       this.payer = payer;
       this.amountInHomeCurrency = amountInHomeCurrency;
+      this.dayKey = dayKey;
+      this.dateLabel = dateLabel;
+    }
+
+    /**
+     * Returns the expense date as {@code YYYY-MM-DD}.
+     *
+     * @return the day key matching a {@link DayOption}
+     */
+    public String getDayKey() {
+      return dayKey;
+    }
+
+    /**
+     * Returns the expense date formatted for display.
+     *
+     * @return the date label
+     */
+    public String getDateLabel() {
+      return dateLabel;
     }
 
     /**
@@ -51,6 +80,69 @@ public class AddExpenseState {
      */
     public String getAmountInHomeCurrency() {
       return amountInHomeCurrency;
+    }
+  }
+
+  /**
+   * A day shown in the day filter, with how much was spent that day. {@link #toString()} returns
+   * the label displayed.
+   */
+  public static class DayOption {
+    private final String key;
+    private final String label;
+    private final int expenseCount;
+    private final String total;
+
+    /**
+     * Creates a day filter entry.
+     *
+     * @param key the day as {@code YYYY-MM-DD}
+     * @param label the day formatted for display
+     * @param expenseCount how many expenses were logged on that day
+     * @param total formatted home-currency total spent that day
+     */
+    public DayOption(String key, String label, int expenseCount, String total) {
+      this.key = key;
+      this.label = label;
+      this.expenseCount = expenseCount;
+      this.total = total;
+    }
+
+    /**
+     * Returns the day as {@code YYYY-MM-DD}.
+     *
+     * @return the day key
+     */
+    public String getKey() {
+      return key;
+    }
+
+    /**
+     * Returns how many expenses were logged on that day.
+     *
+     * @return the expense count
+     */
+    public int getExpenseCount() {
+      return expenseCount;
+    }
+
+    /**
+     * Returns the formatted home-currency total spent that day.
+     *
+     * @return the day total, such as "$123.45"
+     */
+    public String getTotal() {
+      return total;
+    }
+
+    /**
+     * Returns the label shown in the day filter.
+     *
+     * @return the formatted day
+     */
+    @Override
+    public String toString() {
+      return label;
     }
   }
 
@@ -97,6 +189,7 @@ public class AddExpenseState {
   private String tripName = "";
   private String homeCurrency = "CAD";
   private List<ExpenseRow> expenses = new ArrayList<>();
+  private List<DayOption> dayOptions = new ArrayList<>();
   private String statusMessage = "";
   private boolean error = false;
   private boolean clearForm = false;
@@ -225,6 +318,24 @@ public class AddExpenseState {
    */
   public void setExpenses(List<ExpenseRow> expenses) {
     this.expenses = new ArrayList<>(expenses);
+  }
+
+  /**
+   * Returns the days that have expenses, newest first, for the day filter.
+   *
+   * @return an unmodifiable list of {@link DayOption} items
+   */
+  public List<DayOption> getDayOptions() {
+    return Collections.unmodifiableList(dayOptions);
+  }
+
+  /**
+   * Replaces the days offered in the day filter.
+   *
+   * @param dayOptions the day options
+   */
+  public void setDayOptions(List<DayOption> dayOptions) {
+    this.dayOptions = new ArrayList<>(dayOptions);
   }
 
   /**
