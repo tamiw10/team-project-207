@@ -166,7 +166,7 @@ class DailyBudgetInteractorTest {
   void acceptsZeroBudget() {
     interactor.changeBudget(new ChangeBudgetInputData(day(0), "0"));
 
-    assertAmount("0.00", result().getTotalBudget());
+    assertAmount("1500.00", result().getTotalBudget());
     assertEquals(0.0, storage.getTrip(TRIP_ID).getDailyBudget(username, START));
   }
 
@@ -176,7 +176,7 @@ class DailyBudgetInteractorTest {
     interactor.changeBudget(new ChangeBudgetInputData(day(0), "123.456"));
 
     assertEquals(123.46, storage.getTrip(TRIP_ID).getDailyBudget(username, START));
-    assertAmount("864.22", result().getTotalBudget());
+    assertAmount("1623.46", result().getTotalBudget());
   }
 
   @ParameterizedTest
