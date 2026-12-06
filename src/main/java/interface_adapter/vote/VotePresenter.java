@@ -3,9 +3,9 @@ package interface_adapter.vote;
 import interface_adapter.ViewManagerModel;
 import java.util.ArrayList;
 import java.util.List;
+import use_case.vote.VoteDayOption;
 import use_case.vote.VoteOutputBoundary;
 import use_case.vote.VoteOutputData;
-import use_case.vote.VoteTripOption;
 
 /** The Presenter for the Vote Use Case. */
 public class VotePresenter implements VoteOutputBoundary {
@@ -34,7 +34,7 @@ public class VotePresenter implements VoteOutputBoundary {
     state.setDay(outputData.getDay());
     state.setTripDays(outputData.getTripDays());
     final List<ActivitiesState.TripChoice> choices = new ArrayList<>();
-    for (VoteTripOption option : outputData.getTrips()) {
+    for (VoteDayOption option : outputData.getTrips()) {
       choices.add(new ActivitiesState.TripChoice(option.getId(), option.getName()));
     }
     state.setTrips(choices);

@@ -1,7 +1,7 @@
 package use_case.vote;
 
 /** One trip the user can choose on the activities screen: its id and its name. */
-public class VoteTripOption {
+public class VoteDayOption {
 
   private final String id;
   private final String name;
@@ -12,7 +12,7 @@ public class VoteTripOption {
    * @param id the trip's id
    * @param name the trip's name
    */
-  public VoteTripOption(String id, String name) {
+  public VoteDayOption(String id, String name) {
     this.id = id;
     this.name = name;
   }

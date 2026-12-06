@@ -8,8 +8,8 @@ import interface_adapter.ViewManagerModel;
 import org.junit.jupiter.api.Test;
 import use_case.idea_ranking.RankedIdea;
 import use_case.vote.DayPlan;
+import use_case.vote.VoteDayOption;
 import use_case.vote.VoteOutputData;
-import use_case.vote.VoteTripOption;
 
 class VotePresenterTest {
 
@@ -18,7 +18,7 @@ class VotePresenterTest {
   private VoteOutputData output(VoteOutputData.Outcome outcome) {
     return new VoteOutputData(
         "t1",
-        List.of(new VoteTripOption("t1", "Tokyo"), new VoteTripOption("t2", "Paris")),
+        List.of(new VoteDayOption("t1", "Tokyo"), new VoteDayOption("t2", "Paris")),
         "amelia",
         "Tokyo",
         "CAD",
