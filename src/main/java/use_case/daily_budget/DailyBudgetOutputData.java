@@ -1,10 +1,9 @@
 package use_case.daily_budget;
 
-import entity.ExpenseCategory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collections;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Budget summary for one day, with all amounts in the trip's home currency. */
@@ -15,7 +14,7 @@ public final class DailyBudgetOutputData {
   private final BigDecimal averageContributionPerMember;
   private final BigDecimal carryOver;
   private final BigDecimal spent;
-  private final Map<ExpenseCategory, BigDecimal> categoryTotals;
+  private final Map<String, BigDecimal> categoryTotals;
   private final BigDecimal projectedCost;
   private final BigDecimal totalBudget;
 
@@ -28,7 +27,7 @@ public final class DailyBudgetOutputData {
    * @param averageContributionPerMember logged trip contributions divided by trip members
    * @param carryOver the balance from earlier days, negative if overspent
    * @param spent the amount spent on the selected day
-   * @param categoryTotals spending on the selected day by category
+   * @param categoryTotals spending by category code on the selected day
    * @param projectedCost the estimated full trip cost based on spending through the selected day
    * @param totalBudget this member's daily budget multiplied by the number of trip days
    */
@@ -39,7 +38,7 @@ public final class DailyBudgetOutputData {
       BigDecimal averageContributionPerMember,
       BigDecimal carryOver,
       BigDecimal spent,
-      Map<ExpenseCategory, BigDecimal> categoryTotals,
+      Map<String, BigDecimal> categoryTotals,
       BigDecimal projectedCost,
       BigDecimal totalBudget) {
     this.date = date;
@@ -48,7 +47,7 @@ public final class DailyBudgetOutputData {
     this.averageContributionPerMember = averageContributionPerMember;
     this.carryOver = carryOver;
     this.spent = spent;
-    final Map<ExpenseCategory, BigDecimal> categories = new EnumMap<>(ExpenseCategory.class);
+    final Map<String, BigDecimal> categories = new LinkedHashMap<>();
     categories.putAll(categoryTotals);
     this.categoryTotals = Collections.unmodifiableMap(categories);
     this.projectedCost = projectedCost;
@@ -133,11 +132,11 @@ public final class DailyBudgetOutputData {
   }
 
   /**
-   * Returns a read-only map of spending by category for the selected day.
+   * Returns a read-only map of category codes to spending amounts for the selected day.
    *
-   * @return a read-only map of spending by category for the selected day
+   * @return a read-only map from category code to spending amount
    */
-  public Map<ExpenseCategory, BigDecimal> getCategoryTotals() {
+  public Map<String, BigDecimal> getCategoryTotals() {
     return categoryTotals;
   }
 

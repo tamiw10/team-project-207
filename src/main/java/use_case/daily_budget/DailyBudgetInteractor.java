@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -135,7 +136,8 @@ public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
     final BigDecimal averageContribution =
         contributions.divide(
             BigDecimal.valueOf(trip.getMemberUsernames().size()), 2, RoundingMode.HALF_UP);
-    final Map<ExpenseCategory, BigDecimal> categories = new EnumMap<>(ExpenseCategory.class);
+    final Map<ExpenseCategory, BigDecimal> categoryAmounts =
+        new EnumMap<>(ExpenseCategory.class);
     BigDecimal spentBefore = BigDecimal.ZERO;
     BigDecimal spentToday = BigDecimal.ZERO;
     BigDecimal budgetBefore = BigDecimal.ZERO;
@@ -158,7 +160,7 @@ public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
               .divide(memberCount, 2, RoundingMode.HALF_UP);
       if (expenseDate.equals(date)) {
         spentToday = spentToday.add(amount);
-        categories.merge(expense.getCategory(), amount, BigDecimal::add);
+        categoryAmounts.merge(expense.getCategory(), amount, BigDecimal::add);
       } else if (expenseDate.isBefore(date) && trip.containsDate(expenseDate)) {
         spentBefore = spentBefore.add(amount);
       }
@@ -174,6 +176,11 @@ public final class DailyBudgetInteractor implements DailyBudgetInputBoundary {
             .divide(
                 BigDecimal.valueOf(ChronoUnit.DAYS.between(trip.getStartDate(), date) + 1),
                 MathContext.DECIMAL128);
+
+    final Map<String, BigDecimal> categories = new LinkedHashMap<>();
+    for (Map.Entry<ExpenseCategory, BigDecimal> entry : categoryAmounts.entrySet()) {
+      categories.put(entry.getKey().name(), entry.getValue());
+    }
 
     return new DailyBudgetOutputData(
         date,

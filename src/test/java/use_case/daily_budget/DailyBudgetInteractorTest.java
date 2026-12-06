@@ -73,8 +73,8 @@ class DailyBudgetInteractorTest {
     assertAmount("780.50", summary.getProjectedCost());
     assertAmount("0.00", summary.getProjectedOverage());
     assertEquals(2, summary.getCategoryTotals().size());
-    assertAmount("33.00", summary.getCategoryTotals().get(ExpenseCategory.FOOD));
-    assertAmount("10.00", summary.getCategoryTotals().get(ExpenseCategory.TRANSPORT));
+    assertAmount("33.00", summary.getCategoryTotals().get("FOOD"));
+    assertAmount("10.00", summary.getCategoryTotals().get("TRANSPORT"));
   }
 
   @Test

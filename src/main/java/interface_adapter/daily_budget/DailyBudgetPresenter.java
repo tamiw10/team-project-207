@@ -1,6 +1,5 @@
 package interface_adapter.daily_budget;
 
-import entity.ExpenseCategory;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -70,8 +69,8 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
   private static DailyBudgetState.BudgetSummary format(DailyBudgetOutputData data) {
     final String currency = data.getCurrency();
     final List<String> categories = new ArrayList<>();
-    for (Map.Entry<ExpenseCategory, BigDecimal> entry : data.getCategoryTotals().entrySet()) {
-      categories.add(entry.getKey().getDisplayName() + ": " + money(entry.getValue(), currency));
+    for (Map.Entry<String, BigDecimal> entry : data.getCategoryTotals().entrySet()) {
+      categories.add(categoryName(entry.getKey()) + ": " + money(entry.getValue(), currency));
     }
     return new DailyBudgetState.BudgetSummary(
         data.getDate().toString(),
@@ -102,6 +101,27 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
         .max(BigDecimal.ZERO)
         .min(BigDecimal.valueOf(100))
         .intValue();
+  }
+
+  private static String categoryName(String categoryCode) {
+    switch (categoryCode) {
+      case "FLIGHT":
+        return "Flight";
+      case "TRANSPORT":
+        return "Transport";
+      case "FOOD":
+        return "Food";
+      case "LODGING":
+        return "Lodging";
+      case "ACTIVITY":
+        return "Activity";
+      case "SHOPPING":
+        return "Shopping";
+      case "OTHER":
+        return "Other";
+      default:
+        return categoryCode;
+    }
   }
 
   private static String money(BigDecimal amount, String currency) {
