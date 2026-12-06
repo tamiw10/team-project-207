@@ -1,0 +1,32 @@
+@startuml
+title Use Case 5: Suggest an activity idea
+
+actor User
+participant ActivitiesView
+participant SuggestIdeaController
+participant SuggestIdeaInteractor
+participant "Data access\n(trips, ideas)" as DAO
+participant SuggestIdeaPresenter
+participant ActivitiesViewModel
+
+User -> ActivitiesView : enters a title and cost, clicks Add idea
+ActivitiesView -> SuggestIdeaController : execute(tripId, day, title, cost, username)
+SuggestIdeaController -> SuggestIdeaInteractor : execute(SuggestIdeaInputData)
+SuggestIdeaInteractor -> DAO : getTrip(tripId)
+DAO --> SuggestIdeaInteractor : trip
+
+alt a check fails
+  SuggestIdeaInteractor -> SuggestIdeaPresenter : prepareFailView(message)
+  SuggestIdeaPresenter -> ActivitiesViewModel : set error,\nnotifyStateChanged()
+  ActivitiesViewModel --> ActivitiesView : property change (observer)
+  ActivitiesView --> User : shows the error, nothing is saved
+else all checks pass
+  SuggestIdeaInteractor -> DAO : saveActivityIdea(idea with no votes)
+  SuggestIdeaInteractor -> DAO : getActivityIdeas(tripId)
+  DAO --> SuggestIdeaInteractor : the ideas
+  SuggestIdeaInteractor -> SuggestIdeaPresenter : prepareSuccessView(SuggestIdeaOutputData)
+  SuggestIdeaPresenter -> ActivitiesViewModel : set ranked ideas,\nnotifyStateChanged()
+  ActivitiesViewModel --> ActivitiesView : property change (observer)
+  ActivitiesView --> User : shows the new idea in the ranking
+end
+@enduml

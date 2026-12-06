@@ -1,0 +1,35 @@
+@startuml
+title Use Case 3: Log an expense
+
+actor User
+participant AddExpenseView
+participant LogExpenseController
+participant LogExpenseInteractor
+participant "Data access\n(trips, expenses)" as DAO
+participant "Exchange rate\nservice" as FX
+participant LogExpensePresenter
+participant AddExpenseViewModel
+
+User -> AddExpenseView : fills in the expense, clicks Add
+AddExpenseView -> LogExpenseController : execute(description, amount,\ncurrency, date, payer, category)
+LogExpenseController -> LogExpenseInteractor : execute(LogExpenseInputData)
+LogExpenseInteractor -> DAO : getTrip(tripId)
+DAO --> LogExpenseInteractor : trip
+LogExpenseInteractor -> FX : getRate(currency, homeCurrency)
+FX --> LogExpenseInteractor : rate
+
+alt a check fails
+  LogExpenseInteractor -> LogExpensePresenter : prepareFailView(message)
+  LogExpensePresenter -> AddExpenseViewModel : set error message,\nnotifyStateChanged()
+  AddExpenseViewModel --> AddExpenseView : property change (observer)
+  AddExpenseView --> User : shows the error, nothing is saved
+else all checks pass
+  LogExpenseInteractor -> DAO : saveExpense(expense in home currency)
+  LogExpenseInteractor -> DAO : getExpenses(tripId)
+  DAO --> LogExpenseInteractor : the trip's expenses
+  LogExpenseInteractor -> LogExpensePresenter : prepareSuccessView(LogExpenseOutputData)
+  LogExpensePresenter -> AddExpenseViewModel : set expense list and "Expense saved",\nnotifyStateChanged()
+  AddExpenseViewModel --> AddExpenseView : property change (observer)
+  AddExpenseView --> User : shows the updated list
+end
+@enduml
