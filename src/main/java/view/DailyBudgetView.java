@@ -2,8 +2,8 @@ package view;
 
 import interface_adapter.daily_budget.DailyBudgetController;
 import interface_adapter.daily_budget.DailyBudgetState;
-import interface_adapter.daily_budget.DailyBudgetTripChoice;
 import interface_adapter.daily_budget.DailyBudgetState.BudgetSummary;
+import interface_adapter.daily_budget.DailyBudgetTripChoice;
 import interface_adapter.daily_budget.DailyBudgetViewModel;
 import interface_adapter.daily_budget.DailyBudgetViewModelListener;
 import java.awt.BorderLayout;
@@ -71,22 +71,25 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     scroll.setPreferredSize(new Dimension(470, 270));
     add(scroll, BorderLayout.CENTER);
 
-    trips.addActionListener(event -> {
-      if (!updatingPickers) {
-        selectTrip();
-      }
-    });
-    days.addActionListener(event -> {
-      if (!updatingPickers) {
-        requestDay();
-      }
-    });
-    update.addActionListener(event -> {
-      final DailyBudgetTripChoice trip = selectedTrip();
-      if (trip != null) {
-        controller.changeBudget(trip.getId(), selectedDay(), budget.getText());
-      }
-    });
+    trips.addActionListener(
+        event -> {
+          if (!updatingPickers) {
+            selectTrip();
+          }
+        });
+    days.addActionListener(
+        event -> {
+          if (!updatingPickers) {
+            requestDay();
+          }
+        });
+    update.addActionListener(
+        event -> {
+          final DailyBudgetTripChoice trip = selectedTrip();
+          if (trip != null) {
+            controller.changeBudget(trip.getId(), selectedDay(), budget.getText());
+          }
+        });
 
     selectTrip();
     model.addListener(this);
@@ -117,7 +120,8 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     if (!displayedTrips.equals(state.getTrips())) {
       displayedTrips = state.getTrips();
       updatingPickers = true;
-      trips.setModel(new DefaultComboBoxModel<>(displayedTrips.toArray(new DailyBudgetTripChoice[0])));
+      trips.setModel(
+          new DefaultComboBoxModel<>(displayedTrips.toArray(new DailyBudgetTripChoice[0])));
       updatingPickers = false;
       selectTrip();
       return;
@@ -179,40 +183,71 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
   private void renderSummary(BudgetSummary data) {
     budget.setText(data.getDailyBudget());
     summary.removeAll();
-    summary.add(emphasized("Budget for " + data.getDate()));
+    final JLabel title = emphasized("Budget for " + data.getDate());
+    Theme.heading(title, 20f);
+    summary.add(title);
     addSectionSpace();
-    summary.add(new JLabel("Allowed: " + data.getAllowance()));
-    summary.add(new JLabel("Daily budget: " + data.getDailyBudget()
-        + "   Carry-over: " + data.getCarryOver()));
-    summary.add(progressBar(data.getDailyProgress(), data.isDayOverBudget()));
-    addSectionSpace();
-    summary.add(new JLabel("Spent: " + data.getSpent()));
+
+    final JPanel dailyCard = sectionCard();
+    dailyCard.add(sectionHeading("Today's budget"));
+    dailyCard.add(new JLabel("Allowed: " + data.getAllowance()));
+    dailyCard.add(
+        new JLabel(
+            "Daily target: "
+                + data.getDailyBudget()
+                + "   ·   Carry-over: "
+                + data.getCarryOver()));
+    dailyCard.add(progressBar(data.getDailyProgress(), data.isDayOverBudget()));
+    dailyCard.add(new JLabel("Spent today: " + data.getSpent()));
     if (data.isDayOverBudget()) {
-      addWarning("Over the day's allowance by " + data.getDayOverage());
+      addWarning(dailyCard, "Over the day's allowance by " + data.getDayOverage());
     } else {
-      summary.add(new JLabel("Left: " + data.getRemaining()));
+      dailyCard.add(emphasized("Remaining today: " + data.getRemaining()));
     }
+    summary.add(dailyCard);
     addSectionSpace();
-    summary.add(emphasized("Spending by category"));
+
+    final JPanel categoryCard = sectionCard();
+    categoryCard.add(sectionHeading("Spending by category"));
     if (data.getCategoryLines().isEmpty()) {
-      summary.add(new JLabel("No expenses for this day."));
+      categoryCard.add(new JLabel("No expenses for this day."));
     }
     for (String line : data.getCategoryLines()) {
       final JLabel category = new JLabel(line);
       category.setBorder(BorderFactory.createEmptyBorder(3, 12, 3, 0));
-      summary.add(category);
+      categoryCard.add(category);
     }
+    summary.add(categoryCard);
     addSectionSpace();
-    summary.add(emphasized("Projected trip cost: " + data.getProjectedCost()
-        + " of " + data.getTotalBudget()));
-    summary.add(progressBar(data.getTripProgress(), data.isTripOverBudget()));
+
+    final JPanel tripCard = sectionCard();
+    tripCard.add(sectionHeading("Trip budget projection"));
+    tripCard.add(
+        emphasized(
+            "Projected trip cost: " + data.getProjectedCost() + " of " + data.getTotalBudget()));
+    tripCard.add(progressBar(data.getTripProgress(), data.isTripOverBudget()));
     if (data.isTripOverBudget()) {
-      addWarning("Projected to go over the trip budget by "
-          + data.getProjectedOverage());
+      addWarning(tripCard, "Projected over budget by " + data.getProjectedOverage());
     } else {
-      summary.add(new JLabel("Within the trip budget at this pace."));
+      tripCard.add(new JLabel("On pace to stay within the trip budget."));
     }
+    summary.add(tripCard);
     refreshSummary();
+  }
+
+  private static JPanel sectionCard() {
+    final RoundedPanel card = new RoundedPanel(new BorderLayout(), 20, Theme.CARD, Theme.MIST, 1);
+    card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+    card.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+    card.setAlignmentX(Component.LEFT_ALIGNMENT);
+    return card;
+  }
+
+  private static JLabel sectionHeading(String text) {
+    final JLabel heading = emphasized(text);
+    Theme.heading(heading, 16f);
+    heading.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
+    return heading;
   }
 
   private void addSectionSpace() {
@@ -224,7 +259,8 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     bar.setValue(value);
     bar.setStringPainted(true);
     bar.setString(value + "%");
-    bar.setForeground(overBudget ? ERROR_COLOR : new Color(44, 142, 105));
+    bar.setForeground(overBudget ? Theme.ERROR : Theme.MINT_DARK);
+    bar.setBackground(Theme.BACKGROUND);
     bar.setAlignmentX(Component.LEFT_ALIGNMENT);
     return bar;
   }
@@ -240,6 +276,12 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     final JLabel label = emphasized(message);
     label.setForeground(ERROR_COLOR);
     summary.add(label);
+  }
+
+  private static void addWarning(JPanel parent, String message) {
+    final JLabel label = emphasized(message);
+    label.setForeground(Theme.ERROR);
+    parent.add(label);
   }
 
   /** Lays out and repaints the updated summary. */
@@ -270,5 +312,4 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     }
     return panel;
   }
-
 }
