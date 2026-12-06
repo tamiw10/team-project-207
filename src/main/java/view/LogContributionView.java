@@ -87,7 +87,15 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     this.logContributionViewModel.addListener(this);
 
     personalProgressBar.setForeground(SUCCESS_COLOUR);
+    personalProgressBar.setStringPainted(true);
+    personalProgressBar.setPreferredSize(new Dimension (0, 30));
+    personalProgressBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+    personalProgressBar.setAlignmentX(Component.LEFT_ALIGNMENT);
     groupProgressBar.setForeground(BLUE);
+    groupProgressBar.setStringPainted(true);
+    groupProgressBar.setPreferredSize(new Dimension (0, 30));
+    groupProgressBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+    groupProgressBar.setAlignmentX(Component.LEFT_ALIGNMENT);
 
     // Layout
     setLayout(new BorderLayout(0, 12));
@@ -130,6 +138,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     // Button
     final JPanel actionRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
     actionRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+    Theme.accent(logContributionButton);
     actionRow.add(logContributionButton);
     actionRow.add(Box.createHorizontalStrut(5));
     actionRow.add(statusLabel);
@@ -140,31 +149,47 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     separator.setAlignmentX(Component.LEFT_ALIGNMENT);
     separator.setMaximumSize(new Dimension(Integer.MAX_VALUE, 2));
     content.add(separator);
-    content.add(Box.createVerticalStrut(5));
+    content.add(Box.createVerticalStrut(15));
 
     // Set subtitle fonts
     contributionLoggedLabel.setFont(contributionLoggedLabel.getFont().deriveFont(Font.BOLD, 14f));
     onTrackLabel.setFont(onTrackLabel.getFont().deriveFont(Font.BOLD, 14f));
+    contributionLoggedPanel.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 24));
 
     // Add components
     contributionLoggedPanel.setLayout(new BoxLayout(contributionLoggedPanel, BoxLayout.Y_AXIS));
-    contributionLoggedPanel.add(contributionLoggedLabel);
-    contributionLoggedPanel.add(Box.createVerticalStrut(8));
-    contributionLoggedPanel.add(myGoalDisplayLabel);
-    contributionLoggedPanel.add(savingsProgressLabel);
-    contributionLoggedPanel.add(personalProgressBar);
-    contributionLoggedPanel.add(weeksRemainingLabel);
-    contributionLoggedPanel.add(weeklyRequiredLabel);
-    contributionLoggedPanel.add(weeklyPaceLabel);
-    contributionLoggedPanel.add(Box.createVerticalStrut(10));
-    contributionLoggedPanel.add(onTrackLabel);
-    contributionLoggedPanel.add(Box.createVerticalStrut(8));
-    contributionLoggedPanel.add(groupProgressLabel);
-    contributionLoggedPanel.add(groupProgressBar);
-
     contributionLoggedPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+    contributionLoggedPanel.add(Box.createVerticalStrut(15));
+    contributionLoggedPanel.add(contributionLoggedLabel);
+    contributionLoggedPanel.add(Box.createVerticalStrut(5));
+    contributionLoggedPanel.add(myGoalDisplayLabel);
+    contributionLoggedPanel.add(Box.createVerticalStrut(5));
+    contributionLoggedPanel.add(savingsProgressLabel);
+    contributionLoggedPanel.add(Box.createVerticalStrut(5));
+    contributionLoggedPanel.add(personalProgressBar);
+    contributionLoggedPanel.add(Box.createVerticalStrut(5));
+    contributionLoggedPanel.add(weeksRemainingLabel);
+    contributionLoggedPanel.add(Box.createVerticalStrut(5));
+    contributionLoggedPanel.add(weeklyRequiredLabel);
+    contributionLoggedPanel.add(Box.createVerticalStrut(5));
+    contributionLoggedPanel.add(weeklyPaceLabel);
+    contributionLoggedPanel.add(Box.createVerticalStrut(20));
+    contributionLoggedPanel.add(onTrackLabel);
+    contributionLoggedPanel.add(Box.createVerticalStrut(5));
+    contributionLoggedPanel.add(groupProgressLabel);
+    contributionLoggedPanel.add(Box.createVerticalStrut(5));
+    contributionLoggedPanel.add(groupProgressBar);
+    contributionLoggedPanel.add(Box.createVerticalStrut(15));
 
-    content.add(contributionLoggedPanel);
+    // create separate panel
+    contributionLoggedPanel.setOpaque(false);
+    final JPanel tripInfo = new RoundedPanel(
+        new BorderLayout(0, 16), 22, Theme.CARD, Theme.MIST, 2);
+    tripInfo.setLayout(new BoxLayout(tripInfo, BoxLayout.Y_AXIS));
+    tripInfo.setAlignmentX(Component.LEFT_ALIGNMENT);
+    tripInfo.add(contributionLoggedPanel);
+
+    content.add(tripInfo);
 
     add(content, BorderLayout.CENTER);
 
@@ -221,7 +246,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
 
     updatingPickers = true;
 
-    // trips displayed is not a trip the user is a member of
+    // Trips displayed is not a trip the user is a member of
     if (!displayedTrips.equals(state.getTrips())) {
       displayedTrips = state.getTrips();
       tripDropDown.setModel(
@@ -258,7 +283,10 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     statusLabel.setText(state.getStatusMessage());
     contributionLoggedPanel.setVisible(state.isHasSavingsGoal());
 
-    myGoalDisplayLabel.setText("My goal: " + state.getSavingsGoal());
+    myGoalDisplayLabel.setText("My goal: "
+        + state.getHomeCurrency()
+        + " "
+        + state.getSavingsGoal());
 
     contributionLoggedLabel.setForeground(SUCCESS_COLOUR);
 
@@ -267,9 +295,13 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     } else {
       contributionLoggedLabel.setText("Contributions Logged");
     }
-    savingsProgressLabel.setText("Saved "
+    savingsProgressLabel.setText("Saved: "
+        + state.getHomeCurrency()
+        + " "
         + state.getTotalSaved()
         + " of "
+        + state.getHomeCurrency()
+        + " "
         + state.getSavingsGoal());
 
     weeksRemainingLabel.setText("Weeks until the trip starts: " + state.getWeeksRemaining());
@@ -283,7 +315,14 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
       onTrackLabel.setText("");
     }
 
-    groupProgressLabel.setText("Group: " + state.getGroupSaved() + " of " + state.getGroupGoal());
+    groupProgressLabel.setText("Group: "
+        + state.getHomeCurrency()
+        + " "
+        + state.getGroupSaved()
+        + " of "
+        + state.getHomeCurrency()
+        + " "
+        + state.getGroupGoal());
     personalProgressBar.setValue((int) (Math.min(state.getUserProgress(), 1.0) * 100));
     groupProgressBar.setValue((int) (Math.min(state.getGroupProgress(), 1.0) * 100));
 
@@ -293,9 +332,15 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
 
     if (!state.isUserGoalReached()) {
       weeklyRequiredLabel.setText("You need to save "
+          + state.getHomeCurrency()
+          + " "
           + state.getWeeklyRequired()
           + " per week from now on");
-      weeklyPaceLabel.setText("You have been saving " + state.getWeeklyPace() + " per week so far");
+      weeklyPaceLabel.setText("You have been saving "
+          + state.getHomeCurrency()
+          + " "
+          + state.getWeeklyPace()
+          + " per week so far");
     }
 
     // Clear fields only when requested by the presenter

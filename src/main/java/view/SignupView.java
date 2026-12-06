@@ -75,7 +75,7 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
     addRepeatPasswordListener();
 
     final AuthCard card =
-        new AuthCard("Create your account", "Sign up to start planning trips together.");
+        new AuthCard("Create your account", "");
     card.addField(SignupViewModel.USERNAME_LABEL, usernameInputField);
     card.addField(SignupViewModel.PASSWORD_LABEL, passwordInputField);
     card.addField(SignupViewModel.REPEAT_PASSWORD_LABEL, repeatPasswordInputField);

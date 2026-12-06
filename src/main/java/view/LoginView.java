@@ -114,7 +114,7 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
             });
 
     final AuthCard card =
-        new AuthCard("Welcome back", "Log in to plan your next trip together.");
+        new AuthCard("Welcome back", "");
     card.addField("Username", usernameInputField);
     card.addField("Password", passwordInputField);
     card.addMessage(loginErrorField);
