@@ -68,10 +68,11 @@ public class LogContributionInteractorTest {
     private final List<Contribution> contributions =
             new ArrayList<>();
     private List<Trip> trips = new ArrayList<>();
+    private String currentTripId = "";
 
     FakeTripDataAccessObject(Trip trip) {
         this.trip = trip;
-        this.trips.add(trip);
+        this.trips.add(0, trip);
     }
 
     @Override
@@ -84,15 +85,15 @@ public class LogContributionInteractorTest {
 
     @Override
     public String getCurrentTripId() {
-        return "";
+        return currentTripId;
     }
 
     @Override
     public List<Trip> getTripsForMember(String username) {
-      List memberTrips = new ArrayList<>();
+      final List memberTrips = new ArrayList<>();
         for (Trip trip : trips) {
           if (trip.hasMember(username)) {
-            memberTrips.add(trip);
+            memberTrips.add(0, trip);
           }
         }
         return memberTrips;
@@ -525,7 +526,6 @@ public class LogContributionInteractorTest {
     assertEquals(1, presenter.trips.size());
   }
 
-  /**
   @Test
   void successOpenCurrentTripFirst() {
     Trip firstTrip = trip;
@@ -539,10 +539,13 @@ public class LogContributionInteractorTest {
         100.0,
         "alice");
 
+    tripDataAccessObject.trips.add(secondTrip);
+    tripDataAccessObject.currentTripId = "trip2";
+
     interactor.open();
+    assertEquals(2, presenter.trips.size());
     assertEquals(secondTrip.getId(), presenter.trips.get(0).getId());
   }
-  */
 
   // Select Trip Tests
   @Test
@@ -567,6 +570,7 @@ public class LogContributionInteractorTest {
     assertNotNull(presenter.errorMessage);
     assertNull(presenter.outputData);
   }
+
   @Test
   void successSelectTrip() {
     interactor.selectTrip("trip1");
