@@ -6,12 +6,12 @@ import java.util.List;
 public class LogExpenseSelectTripOutputData {
 
   private final String username;
-  private final List<LogExpenseTripOption> tripOptions;
+  private final List<LogExpenseTripOptionOutputData> tripOptions;
   private final List<String> categories;
   private final String tripId;
   private final String tripName;
   private final String homeCurrency;
-  private final List<LogExpenseItem> expenses;
+  private final List<LogExpenseItemOutputData> expenses;
 
   /**
    * Creates output data for a trip selection.
@@ -26,12 +26,12 @@ public class LogExpenseSelectTripOutputData {
    */
   public LogExpenseSelectTripOutputData(
       String username,
-      List<LogExpenseTripOption> tripOptions,
+      List<LogExpenseTripOptionOutputData> tripOptions,
       List<String> categories,
       String tripId,
       String tripName,
       String homeCurrency,
-      List<LogExpenseItem> expenses) {
+      List<LogExpenseItemOutputData> expenses) {
     this.username = username;
     this.tripOptions = List.copyOf(tripOptions);
     this.categories = List.copyOf(categories);
@@ -55,7 +55,7 @@ public class LogExpenseSelectTripOutputData {
    *
    * @return an unmodifiable list of trip options
    */
-  public List<LogExpenseTripOption> getTripOptions() {
+  public List<LogExpenseTripOptionOutputData> getTripOptions() {
     return tripOptions;
   }
 
@@ -100,7 +100,7 @@ public class LogExpenseSelectTripOutputData {
    *
    * @return an unmodifiable list of expenses
    */
-  public List<LogExpenseItem> getExpenses() {
+  public List<LogExpenseItemOutputData> getExpenses() {
     return expenses;
   }
 }

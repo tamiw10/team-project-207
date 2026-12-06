@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import data_access.InMemoryTripDataAccessObject;
+import data_access.InMemoryTripDataAccess;
 import data_access.InMemoryUserDataAccessObject;
 import entity.Trip;
 import entity.UserFactory;
@@ -22,7 +22,7 @@ import use_case.exchange_rate.ExchangeRateUnavailableException;
 class CreateTripInteractorTest {
 
   private InMemoryUserDataAccessObject users;
-  private InMemoryTripDataAccessObject trips;
+  private InMemoryTripDataAccess trips;
   private RecordingPresenter presenter;
   private boolean exchangeRatesDown;
 
@@ -34,7 +34,7 @@ class CreateTripInteractorTest {
     users.save(factory.create("amelia", "pw"));
     users.save(factory.create("jadyn", "pw"));
     users.setCurrentUsername("tamima");
-    trips = new InMemoryTripDataAccessObject();
+    trips = new InMemoryTripDataAccess();
     presenter = new RecordingPresenter();
     exchangeRatesDown = false;
   }

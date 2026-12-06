@@ -11,11 +11,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import use_case.log_expense.LogExpenseItem;
+import use_case.log_expense.LogExpenseItemOutputData;
 import use_case.log_expense.LogExpenseOutputBoundary;
 import use_case.log_expense.LogExpenseOutputData;
 import use_case.log_expense.LogExpenseSelectTripOutputData;
-import use_case.log_expense.LogExpenseTripOption;
+import use_case.log_expense.LogExpenseTripOptionOutputData;
 
 /**
  * Presenter for Use Case 3: Log an expense. Formats {@link LogExpenseOutputData} or error messages
@@ -70,7 +70,7 @@ public class LogExpensePresenter implements LogExpenseOutputBoundary {
   public void prepareTripSelectedView(LogExpenseSelectTripOutputData outputData) {
     final AddExpenseState state = addExpenseViewModel.getState();
     final List<TripOption> options = new ArrayList<>();
-    for (LogExpenseTripOption option : outputData.getTripOptions()) {
+    for (LogExpenseTripOptionOutputData option : outputData.getTripOptions()) {
       options.add(new TripOption(option.getId(), option.getName()));
     }
     // A different user opening the screen must not see what the previous user typed.
@@ -127,20 +127,20 @@ public class LogExpensePresenter implements LogExpenseOutputBoundary {
   }
 
   /**
-   * Converts {@link LogExpenseItem} values into {@link ExpenseRow} display rows. Foreign-currency
-   * expenses include the original amount and currency in parentheses (e.g., {@code Taxi (9,000
-   * JPY)}).
+   * Converts {@link LogExpenseItemOutputData} values into {@link ExpenseRow} display rows.
+   * Foreign-currency expenses include the original amount and currency in parentheses (e.g.,
+   * {@code Taxi (9,000 JPY)}).
    *
    * @param expenses the trip's expenses
    * @param homeCurrency the trip's home currency code
    * @return formatted rows ready for display in {@link view.AddExpenseView}
    */
   public static List<ExpenseRow> formatExpenses(
-      List<LogExpenseItem> expenses, String homeCurrency) {
+      List<LogExpenseItemOutputData> expenses, String homeCurrency) {
     final DecimalFormat moneyFormat = new DecimalFormat(MONEY_PATTERN);
     final DecimalFormat wholeOrDecimal = new DecimalFormat("#,##0.##");
     final List<ExpenseRow> rows = new ArrayList<>();
-    for (LogExpenseItem expense : expenses) {
+    for (LogExpenseItemOutputData expense : expenses) {
       final String desc;
       if (!expense.getCurrency().equalsIgnoreCase(homeCurrency)) {
         desc =
@@ -172,9 +172,9 @@ public class LogExpensePresenter implements LogExpenseOutputBoundary {
    * @param expenses the trip's expenses
    * @return one {@link DayOption} per day that has expenses
    */
-  public static List<DayOption> formatDays(List<LogExpenseItem> expenses) {
+  public static List<DayOption> formatDays(List<LogExpenseItemOutputData> expenses) {
     final Map<LocalDate, double[]> totals = new LinkedHashMap<>();
-    for (LogExpenseItem expense : expenses) {
+    for (LogExpenseItemOutputData expense : expenses) {
       final double[] dayTotal = totals.computeIfAbsent(expense.getDate(), day -> new double[2]);
       dayTotal[0] += expense.getAmountInHomeCurrency();
       dayTotal[1]++;

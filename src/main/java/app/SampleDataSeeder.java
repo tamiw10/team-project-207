@@ -1,7 +1,7 @@
 package app;
 
 import data_access.FileUserDataAccessObject;
-import data_access.JsonFileTripDataAccessObject;
+import data_access.JsonFileTripDataAccess;
 import entity.ActivityIdea;
 import entity.Contribution;
 import entity.Expense;
@@ -55,7 +55,7 @@ public final class SampleDataSeeder {
       }
     }
 
-    final JsonFileTripDataAccessObject data = new JsonFileTripDataAccessObject("trips.json");
+    final JsonFileTripDataAccess data = new JsonFileTripDataAccess("trips.json");
     final Trip trip =
         new Trip(
             SAMPLE_TRIP_ID,
@@ -118,7 +118,7 @@ public final class SampleDataSeeder {
   }
 
   private static void saveIdea(
-      JsonFileTripDataAccessObject data,
+      JsonFileTripDataAccess data,
       String id,
       LocalDate day,
       String title,

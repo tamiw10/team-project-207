@@ -7,8 +7,8 @@ import java.util.List;
 
 /**
  * Trip DAO for Log Contribution Use Case
- * implemented by {@link data_access.InMemoryTripDataAccessObject} and
- * {@link data_access.JsonFileTripDataAccessObject}. (not true yet)
+ * implemented by {@link data_access.InMemoryTripDataAccess} and
+ * {@link data_access.JsonFileTripDataAccess}. (not true yet)
  */
 public interface LogContributionTripDataAccessInterface {
 

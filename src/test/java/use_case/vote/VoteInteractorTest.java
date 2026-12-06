@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import data_access.InMemoryTripDataAccessObject;
+import data_access.InMemoryTripDataAccess;
 import entity.ActivityIdea;
 import entity.Trip;
 import java.time.LocalDate;
@@ -23,7 +23,7 @@ class VoteInteractorTest {
   private static final LocalDate DAY = START.plusDays(1);
   private static final LocalDateTime NOON = LocalDateTime.of(2026, 11, 10, 12, 0);
 
-  private InMemoryTripDataAccessObject dao;
+  private InMemoryTripDataAccess dao;
   private VoteOutputData success;
   private String failure;
   private int successCount;
@@ -51,7 +51,7 @@ class VoteInteractorTest {
 
   @BeforeEach
   void setUp() {
-    dao = new InMemoryTripDataAccessObject();
+    dao = new InMemoryTripDataAccess();
     final Trip trip =
         new Trip(TRIP, "Tokyo", "Tokyo, Japan", START, START.plusDays(2), "CAD", 100, "amelia");
     trip.addMember("emily");
@@ -309,7 +309,7 @@ class VoteInteractorTest {
   }
 
   /** A data access object whose votes can never be saved. */
-  private static final class FailingDao extends InMemoryTripDataAccessObject {
+  private static final class FailingDao extends InMemoryTripDataAccess {
     @Override
     public boolean saveVote(ActivityIdea idea) {
       return false;

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import data_access.InMemoryTripDataAccessObject;
+import data_access.InMemoryTripDataAccess;
 import entity.ActivityIdea;
 import entity.Trip;
 import java.time.LocalDate;
@@ -21,7 +21,7 @@ class SuggestIdeaInteractorTest {
   private static final LocalDate DAY = START.plusDays(1);
   private static final LocalDateTime NOON = LocalDateTime.of(2026, 11, 10, 12, 0);
 
-  private InMemoryTripDataAccessObject dao;
+  private InMemoryTripDataAccess dao;
   private SuggestIdeaOutputData success;
   private String failure;
   private int successCount;
@@ -43,7 +43,7 @@ class SuggestIdeaInteractorTest {
 
   @BeforeEach
   void setUp() {
-    dao = new InMemoryTripDataAccessObject();
+    dao = new InMemoryTripDataAccess();
     final Trip trip =
         new Trip(TRIP, "Tokyo", "Tokyo, Japan", START, START.plusDays(2), "CAD", 100, "amelia");
     trip.addMember("emily");

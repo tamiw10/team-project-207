@@ -13,6 +13,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import use_case.exchange_rate.ExchangeRateDataAccessInterface;
 import use_case.exchange_rate.ExchangeRateUnavailableException;
+import use_case.log_expense.LogExpenseExchangeRateDataAccessInterface;
 
 /**
  * Gets exchange rates from the free Frankfurter API (https://frankfurter.dev). No API key is
@@ -20,7 +21,8 @@ import use_case.exchange_rate.ExchangeRateUnavailableException;
  * about 30 major currencies are supported; call {@link #getSupportedCurrencies()} to get the list
  * for a dropdown.
  */
-public class FrankfurterExchangeRateGateway implements ExchangeRateDataAccessInterface {
+public class FrankfurterExchangeRateGateway
+    implements ExchangeRateDataAccessInterface, LogExpenseExchangeRateDataAccessInterface {
 
   /** The public Frankfurter server. */
   public static final String DEFAULT_BASE_URL = "https://api.frankfurter.dev/v1";

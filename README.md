@@ -338,7 +338,7 @@ All entities check their own inputs (for example, amounts must be positive and c
 
 ### Data persistence
 
-Users are saved to `users.csv` (course starter code). Trips, contributions, expenses and activity ideas are saved to `trips.json` by `data_access.JsonFileTripDataAccessObject`, and loaded again when the app starts. Use cases only see small data access interfaces, so the storage could later be swapped for a database without changing any use case code.
+Users are saved to `users.csv` (course starter code). Trips, contributions, expenses and activity ideas are saved to `trips.json` by `data_access.JsonFileTripDataAccess`, and loaded again when the app starts. Use cases only see small data access interfaces, so the storage could later be swapped for a database without changing any use case code.
 
 ---
 

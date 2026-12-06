@@ -8,10 +8,10 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import use_case.log_expense.LogExpenseItem;
+import use_case.log_expense.LogExpenseItemOutputData;
 import use_case.log_expense.LogExpenseOutputData;
 import use_case.log_expense.LogExpenseSelectTripOutputData;
-import use_case.log_expense.LogExpenseTripOption;
+import use_case.log_expense.LogExpenseTripOptionOutputData;
 
 class LogExpensePresenterTest {
 
@@ -34,13 +34,14 @@ class LogExpensePresenterTest {
     presenter.prepareTripSelectedView(
         new LogExpenseSelectTripOutputData(
             "jadyn",
-            List.of(new LogExpenseTripOption("t1", "Tokyo")),
+            List.of(new LogExpenseTripOptionOutputData("t1", "Tokyo")),
             List.of("Flight", "Food"),
             "t1",
             "Tokyo",
             "CAD",
             List.of(
-                new LogExpenseItem("Taxi", "tamima", 9000, "JPY", 80.56, "Transport", JUNE_2))));
+                new LogExpenseItemOutputData(
+                    "Taxi", "tamima", 9000, "JPY", 80.56, "Transport", JUNE_2))));
 
     final AddExpenseState state = viewModel.getState();
     assertEquals("jadyn", state.getUsername());
@@ -61,7 +62,9 @@ class LogExpensePresenterTest {
             "t1",
             "Tokyo",
             "CAD",
-            List.of(new LogExpenseItem("Flight", "jadyn", 1250, "CAD", 1250, "Flight", JUNE_2))));
+            List.of(
+                new LogExpenseItemOutputData(
+                    "Flight", "jadyn", 1250, "CAD", 1250, "Flight", JUNE_2))));
 
     final AddExpenseState state = viewModel.getState();
     assertEquals("Flight", state.getExpenses().get(0).getDescription());
@@ -78,7 +81,7 @@ class LogExpensePresenterTest {
             "t1",
             "Tokyo",
             "CAD",
-            List.of(new LogExpenseItem("A", "b", 1, "CAD", 1, "Food", JUNE_2))));
+            List.of(new LogExpenseItemOutputData("A", "b", 1, "CAD", 1, "Food", JUNE_2))));
     presenter.prepareNoTripView("stranger", "No trip found. Create a trip first.");
 
     final AddExpenseState state = viewModel.getState();
@@ -105,7 +108,7 @@ class LogExpensePresenterTest {
   private static LogExpenseSelectTripOutputData tripView(String username, String tripId) {
     return new LogExpenseSelectTripOutputData(
         username,
-        List.of(new LogExpenseTripOption(tripId, "Trip")),
+        List.of(new LogExpenseTripOptionOutputData(tripId, "Trip")),
         List.of("Food"),
         tripId,
         "Trip",
@@ -130,7 +133,9 @@ class LogExpensePresenterTest {
             "t1",
             "Tokyo",
             "CAD",
-            List.of(new LogExpenseItem("Sushi", "jadyn", 40, "CAD", 40, "Food", JUNE_2))));
+            List.of(
+                new LogExpenseItemOutputData(
+                    "Sushi", "jadyn", 40, "CAD", 40, "Food", JUNE_2))));
 
     final AddExpenseState.ExpenseRow row = viewModel.getState().getExpenses().get(0);
     assertEquals("2026-06-02", row.getDayKey());
@@ -145,9 +150,10 @@ class LogExpensePresenterTest {
             "Tokyo",
             "CAD",
             List.of(
-                new LogExpenseItem("Museum", "jadyn", 25, "CAD", 25, "Activity", JUNE_3),
-                new LogExpenseItem("Sushi", "jadyn", 40, "CAD", 40, "Food", JUNE_2),
-                new LogExpenseItem("Taxi", "tamima", 9000, "JPY", 80.56, "Transport", JUNE_2))));
+                new LogExpenseItemOutputData("Museum", "jadyn", 25, "CAD", 25, "Activity", JUNE_3),
+                new LogExpenseItemOutputData("Sushi", "jadyn", 40, "CAD", 40, "Food", JUNE_2),
+                new LogExpenseItemOutputData(
+                    "Taxi", "tamima", 9000, "JPY", 80.56, "Transport", JUNE_2))));
 
     final List<AddExpenseState.DayOption> days = viewModel.getState().getDayOptions();
     assertEquals(2, days.size());
@@ -167,7 +173,7 @@ class LogExpensePresenterTest {
             "t1",
             "Tokyo",
             "CAD",
-            List.of(new LogExpenseItem("A", "b", 1, "CAD", 1, "Food", JUNE_2))));
+            List.of(new LogExpenseItemOutputData("A", "b", 1, "CAD", 1, "Food", JUNE_2))));
     presenter.prepareNoTripView("stranger", "No trip found. Create a trip first.");
 
     assertTrue(viewModel.getState().getDayOptions().isEmpty());

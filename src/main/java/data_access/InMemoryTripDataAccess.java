@@ -18,15 +18,15 @@ import use_case.vote.VoteDataAccessInterface;
 
 /**
  * Keeps trips and everything logged against them in memory. Use this in unit tests. {@link
- * JsonFileTripDataAccessObject} adds saving to a file on top of it.
+ * JsonFileTripDataAccess} adds saving to a file on top of it.
  *
  * <p>How to use this from your use case: declare the methods your interactor needs in your own data
  * access interface (in your use_case package), then add {@code implements YourDataAccessInterface}
  * to this class. The methods below already exist, so usually no new code is needed here. If you
- * need a new method, add it here and to {@link JsonFileTripDataAccessObject} only if it changes
+ * need a new method, add it here and to {@link JsonFileTripDataAccess} only if it changes
  * stored data.
  */
-public class InMemoryTripDataAccessObject
+public class InMemoryTripDataAccess
     implements CreateTripDataAccessInterface,
         DailyBudgetDataAccessInterface,
         LogExpenseDataAccessInterface,
@@ -270,7 +270,7 @@ public class InMemoryTripDataAccessObject
   // ----- Hooks for subclasses -----
 
   /**
-   * Called after any change to stored data. Does nothing here; {@link JsonFileTripDataAccessObject}
+   * Called after any change to stored data. Does nothing here; {@link JsonFileTripDataAccess}
    * overrides it to write the file.
    */
   protected void onDataChanged() {

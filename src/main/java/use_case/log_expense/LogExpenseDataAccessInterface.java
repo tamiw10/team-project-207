@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Data access boundary for the Log Expense use case. Implemented by {@link
- * data_access.InMemoryTripDataAccessObject} and {@link data_access.JsonFileTripDataAccessObject}.
+ * data_access.InMemoryTripDataAccess} and {@link data_access.JsonFileTripDataAccess}.
  */
 public interface LogExpenseDataAccessInterface {
 
