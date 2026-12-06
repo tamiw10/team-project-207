@@ -18,8 +18,7 @@ public final class DailyBudgetState {
    * @param error whether the feedback describes a failure
    */
   DailyBudgetState(
-      List<DailyBudgetTripChoice> trips, BudgetSummary summary,
-      String message, boolean error) {
+      List<DailyBudgetTripChoice> trips, BudgetSummary summary, String message, boolean error) {
     this.trips = List.copyOf(trips);
     this.summary = summary;
     this.message = message;
@@ -101,11 +100,23 @@ public final class DailyBudgetState {
      * @param dayOverBudget amount user has gone over that day's budget so far
      * @param tripOverBudget amount user has gone over the trip's budget so far
      */
-    public BudgetSummary(String date, String dailyBudget, String averageContributionPerMember,
-        String allowance, String carryOver,
-        String spent, String remaining, String dayOverage, String projectedCost,
-        String totalBudget, String projectedOverage, java.util.List<String> categoryLines,
-        int dailyProgress, int tripProgress, boolean dayOverBudget, boolean tripOverBudget) {
+    public BudgetSummary(
+        String date,
+        String dailyBudget,
+        String averageContributionPerMember,
+        String allowance,
+        String carryOver,
+        String spent,
+        String remaining,
+        String dayOverage,
+        String projectedCost,
+        String totalBudget,
+        String projectedOverage,
+        java.util.List<String> categoryLines,
+        int dailyProgress,
+        int tripProgress,
+        boolean dayOverBudget,
+        boolean tripOverBudget) {
       this.date = date;
       this.dailyBudget = dailyBudget;
       this.averageContributionPerMember = averageContributionPerMember;

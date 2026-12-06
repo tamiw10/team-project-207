@@ -42,8 +42,8 @@ public final class TripJsonMapper {
       memberBudgets.put(entry.getKey(), entry.getValue());
     }
     final JSONObject datedBudgets = new JSONObject();
-    for (Map.Entry<String, Map<LocalDate, Double>> member
-        : trip.getMemberDailyBudgetsByDate().entrySet()) {
+    for (Map.Entry<String, Map<LocalDate, Double>> member :
+        trip.getMemberDailyBudgetsByDate().entrySet()) {
       final JSONObject budgets = new JSONObject();
       for (Map.Entry<LocalDate, Double> entry : member.getValue().entrySet()) {
         budgets.put(entry.getKey().toString(), entry.getValue());

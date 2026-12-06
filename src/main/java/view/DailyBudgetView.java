@@ -187,12 +187,14 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
 
     final JPanel dailyCard = sectionCard();
     dailyCard.add(sectionHeading("Your budget today"));
-    dailyCard.add(new JLabel("Shared contributions per person (group total ÷ members): "
-        + data.getAverageContributionPerMember()));
+    dailyCard.add(
+        new JLabel(
+            "Shared contributions per person (group total ÷ members): "
+                + data.getAverageContributionPerMember()));
     dailyCard.add(new JLabel("Allowed: " + data.getAllowance()));
     dailyCard.add(
         new JLabel(
-                "Your daily budget: "
+            "Your daily budget: "
                 + data.getDailyBudget()
                 + "   ·   Carry-over: "
                 + data.getCarryOver()));
@@ -223,12 +225,14 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     tripCard.add(sectionHeading("Your trip budget projection"));
     tripCard.add(
         emphasized(
-            "Your projected trip cost: " + data.getProjectedCost() + " of "
+            "Your projected trip cost: "
+                + data.getProjectedCost()
+                + " of "
                 + data.getTotalBudget()));
     tripCard.add(progressBar(data.getTripProgress(), data.isTripOverBudget()));
     if (data.isTripOverBudget()) {
-      addWarning(tripCard, "Projected to go over your trip budget by "
-          + data.getProjectedOverage());
+      addWarning(
+          tripCard, "Projected to go over your trip budget by " + data.getProjectedOverage());
     } else {
       tripCard.add(new JLabel("Within the trip budget at this pace."));
     }

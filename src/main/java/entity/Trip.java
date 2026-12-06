@@ -97,16 +97,6 @@ public class Trip {
   }
 
   /**
-   * Changes the daily budget.
-   *
-   * @param dailyBudget the new daily budget in the home currency
-   * @throws IllegalArgumentException if the budget is negative
-   */
-  public void setDailyBudget(double dailyBudget) {
-    this.dailyBudget = Validation.requireNonNegative(dailyBudget, "Daily budget");
-  }
-
-  /**
    * Returns a member's daily budget, defaulting to an equal share of the group budget.
    *
    * @param username the member
@@ -138,6 +128,28 @@ public class Trip {
   }
 
   /**
+   * Changes the shared daily budget.
+   *
+   * @param dailyBudget the new daily budget in the home currency
+   */
+  public void setDailyBudget(double dailyBudget) {
+    this.dailyBudget = Validation.requireNonNegative(dailyBudget, "Daily budget");
+  }
+
+  /**
+   * Sets a member's personal daily budget.
+   *
+   * @param username the member
+   * @param amount the daily amount in the trip's home currency
+   */
+  public void setDailyBudget(String username, double amount) {
+    if (!hasMember(username)) {
+      throw new IllegalArgumentException(username + " is not a member of this trip");
+    }
+    memberDailyBudgets.put(username, Validation.requireNonNegative(amount, "Daily budget"));
+  }
+
+  /**
    * Sets this member's budget for one date.
    *
    * @param username the member
@@ -151,7 +163,8 @@ public class Trip {
     if (!containsDate(date)) {
       throw new IllegalArgumentException("Budget date must be within the trip");
     }
-    memberDailyBudgetsByDate.computeIfAbsent(username, key -> new LinkedHashMap<>())
+    memberDailyBudgetsByDate
+        .computeIfAbsent(username, key -> new LinkedHashMap<>())
         .put(date, Validation.requireNonNegative(amount, "Daily budget"));
   }
 
@@ -181,19 +194,6 @@ public class Trip {
         memberDailyBudgetsByDate.remove(username);
       }
     }
-  }
-
-  /**
-   * Sets a member's personal daily budget.
-   *
-   * @param username the member
-   * @param amount the daily amount in the trip's home currency
-   */
-  public void setDailyBudget(String username, double amount) {
-    if (!hasMember(username)) {
-      throw new IllegalArgumentException(username + " is not a member of this trip");
-    }
-    memberDailyBudgets.put(username, Validation.requireNonNegative(amount, "Daily budget"));
   }
 
   /** Returns the personal daily budgets that have been explicitly set. */

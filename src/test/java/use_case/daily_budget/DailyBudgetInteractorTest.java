@@ -170,7 +170,6 @@ class DailyBudgetInteractorTest {
     assertEquals(0.0, storage.getTrip(TRIP_ID).getDailyBudget(username, START));
   }
 
-
   @Test
   void roundsBudgetToTheNearestCent() {
     interactor.changeBudget(new ChangeBudgetInputData(day(0), "123.456"));
@@ -262,9 +261,13 @@ class DailyBudgetInteractorTest {
   }
 
   private static void saveExpense(
-      InMemoryTripDataAccess trips, String id, LocalDate date, ExpenseCategory category,
+      InMemoryTripDataAccess trips,
+      String id,
+      LocalDate date,
+      ExpenseCategory category,
       double amountInCad) {
-    trips.saveExpense(new Expense(id, TRIP_ID, "alex", id, 5000, "JPY", amountInCad, category, date));
+    trips.saveExpense(
+        new Expense(id, TRIP_ID, "alex", id, 5000, "JPY", amountInCad, category, date));
   }
 
   private static final class RecordingPresenter implements DailyBudgetOutputBoundary {

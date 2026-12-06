@@ -32,8 +32,8 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
   public void showTrips(List<DailyBudgetTripOption> trips) {
     final List<DailyBudgetTripChoice> choices = new ArrayList<>();
     for (DailyBudgetTripOption trip : trips) {
-      choices.add(new DailyBudgetTripChoice(
-          trip.getId(), trip.toString(), trip.getStart(), trip.getEnd()));
+      choices.add(
+          new DailyBudgetTripChoice(trip.getId(), trip.toString(), trip.getStart(), trip.getEnd()));
     }
     show(new DailyBudgetState(choices, null, "", false));
   }
@@ -96,8 +96,12 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
     if (total.signum() <= 0) {
       return amount.signum() > 0 ? 100 : 0;
     }
-    return amount.multiply(BigDecimal.valueOf(100)).divide(total, 0, RoundingMode.HALF_UP)
-        .max(BigDecimal.ZERO).min(BigDecimal.valueOf(100)).intValue();
+    return amount
+        .multiply(BigDecimal.valueOf(100))
+        .divide(total, 0, RoundingMode.HALF_UP)
+        .max(BigDecimal.ZERO)
+        .min(BigDecimal.valueOf(100))
+        .intValue();
   }
 
   private static String money(BigDecimal amount, String currency) {
