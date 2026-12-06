@@ -37,7 +37,7 @@ A **user** signs up with a username and password. A user can create a **trip** b
 1. **Create and share a trip.** As a group trip organizer, I want to create a trip and invite my friends to it at the same time, so that we can all plan and track the same trip together.
 2. **Save up together.** As a trip member, I want to log what I put aside and be told whether I am saving fast enough, so that I reach my savings goal before the trip starts.
 3. **Log spending in any currency.** As a traveller, I want to log what I spend in whatever currency I paid in, so that the group has one record of spending in our home currency.
-4. **Stay on budget each day.** As a traveller, I want to see how much the group can still spend today, counting what was left over or overspent on earlier days, and whether we are heading over budget for the whole trip, so that we know whether we need to cut back.
+4. **Stay on budget each day.** As a traveller, I want to see how much our group can still spend today, factoring in any surplus or shortfall from earlier days, so we can cut back if our current spending pace would put us over our trip budget.
 5. **Decide what to do.** As a trip member, I want to suggest activity ideas for each day and spend my votes on them, so that we spend our time on what the group wants most.
 
 ---
@@ -91,12 +91,14 @@ These apply to every use case below, so they are stated once here.
 
 * **3a.** A detail is missing.
   1. The system explains which detail is missing and does not create the trip.
-* **3b.** The end date is before the start date.
+* **3b.** A date is not a real date (written like 2027-02-13), or the end date is before the start date.
   1. The system explains the problem and does not create the trip.
 * **3c.** The daily budget is not a number or is negative.
   1. The system explains the problem and does not create the trip.
 * **3d.** The home currency is not one the app supports.
   1. The system explains the problem and does not create the trip.
+* **3e.** The list of supported currencies cannot be loaded (for example, no internet connection).
+  1. The system asks the user to check their connection and try again, and does not create the trip.
 * **4a.** One or more usernames do not belong to any user.
   1. The system lists the usernames it could not find and does not create the trip.
 * **4b.** The same username is listed more than once, or is the user's own.
@@ -137,6 +139,10 @@ These apply to every use case below, so they are stated once here.
   1. The system asks for a goal and records nothing.
 * **2c.** The date is on or after the trip's start date.
   1. The system says savings are for before the trip and records nothing.
+* **2d.** The date is missing or is not written like 2027-02-13.
+  1. The system explains the problem and records nothing.
+* **2e.** No trip is open, or the user is not a member of the trip.
+  1. The system says so and records nothing.
 * **4a.** The user's total savings are now equal to or more than their goal.
   1. The system tells the user their goal is reached and does not show a weekly amount.
 
@@ -174,6 +180,10 @@ These apply to every use case below, so they are stated once here.
   1. The system explains the problem and records nothing.
 * **2d.** The currency is not one the app supports.
   1. The system explains the problem and records nothing.
+* **2e.** The category is not one of the listed ones.
+  1. The system explains the problem and records nothing. (A blank category is saved as "Other".)
+* **2f.** No trip is open.
+  1. The system says so and records nothing.
 * **3a.** The currency is the trip's home currency.
   1. The system uses the amount as it is, with no conversion.
 * **3b.** The exchange rate cannot be found, for example because there is no internet connection.
@@ -206,6 +216,10 @@ These apply to every use case below, so they are stated once here.
 
 **Extensions:**
 
+* **1a.** The user is not a member of the chosen trip, or no trip was chosen.
+  1. The system asks the user to choose a trip they belong to and shows nothing new.
+* **1b.** The chosen day is not within the trip.
+  1. The system asks the user to choose a day within the trip.
 * **2a.** No expenses were logged that day.
   1. The system treats the day as nothing spent.
 * **3a.** The chosen day is the first day of the trip.
@@ -228,15 +242,22 @@ These apply to every use case below, so they are stated once here.
 
 **Sketches:** [main flow](docs/ui-sketches/uc5-vote.png), [alternative flows](docs/ui-sketches/uc5-vote-alt.png)
 
+**The screen:** the Activities screen (reached from the top bar) shows, from top to bottom:
+
+* The **Trip** and **Day** dropdowns. The Trip dropdown lists every trip the user belongs to, and the Day dropdown lists the dates of the chosen trip.
+* Two cards: **Planned spending** (the cost of the voted ideas against the trip's daily budget, with a bar that turns red when over budget) and **Votes remaining** (how many of the user's three votes for the day are left).
+* **Activity ideas**, ranked by votes. Each row shows the rank, the title, the cost ("Free" when zero), a "Group favourite" tag where it applies, the number of votes, and a **Vote** button that becomes **Voted** (and tints the row green) once the user has voted. Clicking **Voted** takes the vote back.
+* A **Suggest a new activity** card with the activity name, the cost in the trip's home currency and an **Add idea** button.
+
 **Primary actor:** A member of the trip
 
 **Preconditions:**
 
-* The user is a member of the trip and is viewing a day of the trip on the activities screen.
+* The user is a member of the trip and is viewing a day of the trip on the activities screen. If the user belongs to several trips, they choose the trip in the Trip dropdown and the Day dropdown then lists that trip's own dates.
 
-**Trigger:** The user asks to suggest an activity idea for the day, or asks to vote for an idea.
+**Trigger:** The user asks to suggest an activity idea for the day, or asks to vote for an idea. (Choosing another trip or day only changes what is shown.)
 
-**Success outcome:** A suggested idea appears in the day's ideas with no votes. A vote is counted once for that idea, the day's ideas are ranked by number of votes (ties go to the idea suggested first), and the user knows how many of their three votes for that day are left.
+**Success outcome:** A suggested idea appears in the day's ideas with no votes. A vote is counted once for that idea, the day's ideas are ranked by number of votes (ties go to the idea suggested first), and the user knows how many of their three votes for that day are left. The screen also shows what the voted ideas are expected to cost for the day against the trip's daily budget (in red when over), and tags the top-ranked idea as the group's favourite.
 
 **Main success scenario: voting**
 
@@ -244,17 +265,33 @@ These apply to every use case below, so they are stated once here.
 2. The system counts how many of their three votes for that day the user has already used.
 3. The system records the vote.
 4. The system ranks the day's ideas by number of votes.
-5. The system shows the ranked ideas and how many votes the user has left for that day.
+5. The system adds up the estimated cost of the ideas that have votes and compares it with the trip's daily budget.
+6. The system shows the ranked ideas, the group's favourite, the planned cost against the daily budget, and how many votes the user has left for that day.
 
 **Extensions:**
 
+* **1a.** The trip or the idea cannot be found for that day, or the user is not a member.
+  1. The system explains the problem and changes nothing.
 * **2a.** The user already voted for this idea.
   1. The system removes their vote instead.
   2. The use case continues at step 4.
 * **2b.** The user has already used all three of their votes for that day, and has not voted for this idea.
   1. The system says there are no votes left, suggests taking a vote back from another idea, and changes nothing.
+* **3a.** The vote cannot be saved.
+  1. The system puts the vote back as it was, says the vote could not be saved, and changes nothing on screen.
 * **4a.** Two or more ideas have the same number of votes.
-  1. The system ranks the idea that was suggested first higher.
+  1. The system ranks the idea that was suggested first higher, and tags every idea tied at the top as a group favourite.
+* **5a.** No idea has a vote yet.
+  1. The system shows no favourite and a planned cost of zero.
+* **5b.** The planned cost is higher than the daily budget.
+  1. The system shows the planned cost in red with "over budget". Nothing is blocked; the group decides what to do.
+
+**Alternative flow: choosing a trip or day**
+
+* **B1.** The user opens the Activities screen. The system shows the trip they had open (otherwise the first trip they belong to), on its first day that has ideas.
+* **B2.** The user chooses another trip in the Trip dropdown. The system shows that trip from its first day with ideas, and the Day dropdown now lists that trip's own dates.
+* **B3.** The user chooses another day in the Day dropdown. The system shows that day's ranked ideas, the user's votes left for that day, and the planned cost against the daily budget.
+* **B1a.** The user does not belong to any trip. The system says they are not a member of any trip yet and shows no ideas.
 
 **Main success scenario: suggesting an idea** (so that there is something to vote on)
 
@@ -272,6 +309,10 @@ These apply to every use case below, so they are stated once here.
   1. The system explains the problem and saves nothing.
 * **S2c.** The estimated cost is left blank.
   1. The system treats the idea as free (a cost of zero).
+* **S2d.** The trip cannot be found, or the user is not a member of the trip.
+  1. The system explains the problem and saves nothing.
+* **S2e.** The chosen day is not part of the trip.
+  1. The system explains the problem and saves nothing.
 
 In this version an idea cannot be edited or removed once it has been suggested; only votes can be taken back.
 
@@ -295,7 +336,8 @@ Small supporting screens are needed to run these but are not use cases that anyo
 
 ## Entities
 
-A class diagram is in [`docs/diagrams/entities.puml`](docs/diagrams/entities.puml).
+A class diagram is in [`docs/diagrams/entities.puml`](docs/diagrams/entities.puml).  
+The entities were designed before the use cases and did not change during implementation.
 
 ### User
 - **Instance variables:** `name: String`, `password: String`
@@ -350,169 +392,45 @@ Users are saved to `users.csv` (course starter code). Trips, contributions, expe
 
 ### Sequence Diagrams
 
-Every use case follows the Clean Architecture flow from the course (View, Controller, Interactor, Data Access, Presenter, ViewModel). Each diagram below fills that flow in with what the use case really does: what is loaded and saved, the decision the interactor makes, and the failure path. Class names are proposed and may be renamed by the lead in their own pull request.
+Every use case follows the Clean Architecture flow from the course: View, Controller, Interactor, Data Access, Presenter and ViewModel. Each diagram shows what the use case does in the final code: what is loaded and saved, the checks the interactor makes, and what happens when a check fails. The PlantUML source for each diagram is in [`docs/diagrams`](docs/diagrams), so it can be regenerated if the design changes.
 
 #### Use Case 1: Create a trip with members
 
-```mermaid
-sequenceDiagram
-    participant V as CreateTripView
-    participant C as CreateTripController
-    participant I as CreateTripInteractor
-    participant D as Data access for users, trips, currencies
-    participant P as CreateTripPresenter
-    participant M as CreateTripViewModel
-    V->>C: 1 click Create with the form fields
-    C->>I: 2 execute with CreateTripInputData
-    I->>D: 3 get supported currencies, check each username exists
-    D-->>I: 4 currencies and users
-    Note over I: Decide: all details present, end not before start, budget valid, currency supported, every username exists
-    alt a check fails
-        I->>P: 5 prepareFailView with the message
-    else all checks pass
-        I->>D: saveTrip with the creator and invited friends as members
-        I->>P: 5 prepareSuccessView with CreateTripOutputData
-    end
-    P->>M: 6 update state
-    M-->>V: 7 notify the View, Observer
-```
+![Sequence diagram for Use Case 1](docs/diagrams/uc1.png)
+
+Source: [`uc1.puml`](docs/diagrams/uc1.puml)
 
 #### Use Case 2: Log a savings contribution
 
-```mermaid
-sequenceDiagram
-    participant V as SavingsView
-    participant C as LogContributionController
-    participant I as LogContributionInteractor
-    participant D as Data access for trips, contributions
-    participant P as LogContributionPresenter
-    participant M as SavingsViewModel
-    V->>C: 1 click Log Contribution with amount, date, goal if first time
-    C->>I: 2 execute with LogContributionInputData
-    I->>D: 3 get the trip and the member's contributions
-    D-->>I: 4 trip, goal, earlier contributions
-    Note over I: Decide: amount above zero, goal present, date before trip start. Then work out total saved, weeks left, weekly amount needed, weekly pace so far, on track or behind
-    alt a check fails
-        I->>P: 5 prepareFailView with the message
-    else valid
-        I->>D: saveContribution, and save the goal if it was new
-        I->>P: 5 prepareSuccessView with progress, weekly figures, group progress
-    end
-    P->>M: 6 update state
-    M-->>V: 7 notify the View, Observer
-```
+![Sequence diagram for Use Case 2](docs/diagrams/uc2.png)
+
+Source: [`uc2.puml`](docs/diagrams/uc2.puml)
 
 #### Use Case 3: Log an expense
 
-```mermaid
-sequenceDiagram
-    participant V as AddExpenseView
-    participant C as LogExpenseController
-    participant I as LogExpenseInteractor
-    participant D as Data access for trips, expenses
-    participant X as Exchange rate gateway
-    participant P as LogExpensePresenter
-    participant M as AddExpenseViewModel
-    V->>C: 1 click Save with the expense fields
-    C->>I: 2 execute with LogExpenseInputData
-    I->>D: 3 get the trip
-    D-->>I: 4 trip with dates and members
-    Note over I: Decide: details valid, date inside the trip, payer is a member, currency supported
-    alt the currency differs from the home currency
-        I->>X: getRate from the expense currency to the home currency
-        X-->>I: rate, or ExchangeRateUnavailableException
-    end
-    alt a check fails or no rate
-        I->>P: 5 prepareFailView with the message
-    else converted
-        I->>D: saveExpense with both amounts
-        I->>P: 5 prepareSuccessView with the updated expense list
-    end
-    P->>M: 6 update state
-    M-->>V: 7 notify the View, Observer
-```
+![Sequence diagram for Use Case 3](docs/diagrams/uc3.png)
+
+Source: [`uc3.puml`](docs/diagrams/uc3.puml)
 
 #### Use Case 4: View the daily budget
 
-```mermaid
-sequenceDiagram
-    participant V as DailyBudgetView
-    participant C as DailyBudgetController
-    participant I as DailyBudgetInteractor
-    participant D as Data access for trips, expenses
-    participant P as DailyBudgetPresenter
-    participant M as DailyBudgetViewModel
-    V->>C: 1 choose a day
-    C->>I: 2 execute with DailyBudgetInputData
-    I->>D: 3 get the trip and all its expenses
-    D-->>I: 4 trip and expenses
-    Note over I: Decide: total each day, carry over what was left or overspent on earlier days, allowance and amount left for the chosen day, spending by category, projected trip cost against total budget
-    I->>P: 5 prepareSuccessView with the summary and any warning
-    P->>M: 6 update state
-    M-->>V: 7 notify the View, Observer
-    opt the user changes the daily budget
-        V->>C: click Update with the new amount
-        C->>I: execute with ChangeBudgetInputData
-        I->>D: saveTrip with the new daily budget, if it is a valid number
-        I->>P: recalculated summary, or prepareFailView if invalid
-        P->>M: update state
-        M-->>V: notify the View, Observer
-    end
-```
+![Sequence diagram for Use Case 4](docs/diagrams/uc4.png)
+
+Source: [`uc4.puml`](docs/diagrams/uc4.puml)
 
 #### Use Case 5: Suggest and vote on activity ideas
 
-Voting (the ranking itself is done by the shared `IdeaRanking` helper in `use_case.idea_ranking`, which the suggest use case uses too, so the rule lives in one place):
+Voting:
 
-```mermaid
-sequenceDiagram
-    participant V as ActivitiesView
-    participant C as VoteController
-    participant I as VoteInteractor
-    participant D as Data access for activity ideas
-    participant P as VotePresenter
-    participant M as ActivitiesViewModel
-    V->>C: 1 click Vote or Unvote on an idea
-    C->>I: 2 execute with VoteInputData
-    I->>D: 3 get all ideas for that day
-    D-->>I: 4 ideas with their votes
-    Note over I: Decide: already voted means remove the vote, otherwise reject if all three votes are used, else add the vote. Then rank by votes with ties to the earliest suggested
-    alt no votes left
-        I->>P: 5 prepareFailView with the message
-    else vote added or removed
-        I->>D: saveVote with the changed idea (if saving fails the vote is put back and prepareFailView is called)
-        I->>P: 5 prepareSuccessView with the ranked ideas and votes left
-    end
-    P->>M: 6 update state
-    M-->>V: 7 notify the View, Observer
-```
+![Sequence diagram for voting in Use Case 5](docs/diagrams/uc5a.png)
 
-Opening the screen: the Logged In view calls `VoteController.open`, the interactor picks the trip (the open one, else the first the user belongs to), loads its first day with ideas and the presenter switches to the activities view.
+Source: [`uc5a.puml`](docs/diagrams/uc5a.puml)
 
-Suggesting an idea (same screen, its own interactor, controller and presenter):
+Suggesting an idea:
 
-```mermaid
-sequenceDiagram
-    participant V as ActivitiesView
-    participant C as SuggestIdeaController
-    participant I as SuggestIdeaInteractor
-    participant D as Data access for trips, activity ideas
-    participant P as SuggestIdeaPresenter
-    participant M as ActivitiesViewModel
-    V->>C: 1 click Add idea with the title and cost
-    C->>I: 2 execute with SuggestIdeaInputData
-    I->>D: 3 get the trip and the day's ideas
-    D-->>I: 4 trip, ideas
-    Note over I: Decide: member of the trip, day inside the trip, title present, cost blank or a number that is not negative
-    alt a check fails
-        I->>P: 5 prepareFailView with the message
-    else all checks pass
-        I->>D: saveActivityIdea with the new idea and no votes
-        I->>P: 5 prepareSuccessView with the ranked ideas including the new one
-    end
-    P->>M: 6 update state
-    M-->>V: 7 notify the View, Observer
-```
+![Sequence diagram for suggesting an idea in Use Case 5](docs/diagrams/uc5b.png)
+
+Source: [`uc5b.puml`](docs/diagrams/uc5b.puml)
 
 
 ---
