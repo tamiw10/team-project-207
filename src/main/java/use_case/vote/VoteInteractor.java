@@ -137,10 +137,10 @@ public class VoteInteractor implements VoteInputBoundary {
   }
 
   /** Every trip the user belongs to, for the trip picker. */
-  private List<VoteTripOption> tripOptions(String username) {
-    final List<VoteTripOption> options = new ArrayList<>();
+  private List<VoteDayOption> tripOptions(String username) {
+    final List<VoteDayOption> options = new ArrayList<>();
     for (Trip candidate : dataAccess.getTripsForMember(username)) {
-      options.add(new VoteTripOption(candidate.getId(), candidate.getName()));
+      options.add(new VoteDayOption(candidate.getId(), candidate.getName()));
     }
     return options;
   }

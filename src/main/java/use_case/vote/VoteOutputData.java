@@ -20,7 +20,7 @@ public class VoteOutputData {
   }
 
   private final String tripId;
-  private final List<VoteTripOption> trips;
+  private final List<VoteDayOption> trips;
   private final String username;
   private final String tripName;
   private final String homeCurrency;
@@ -50,7 +50,7 @@ public class VoteOutputData {
    */
   public VoteOutputData(
       String tripId,
-      List<VoteTripOption> trips,
+      List<VoteDayOption> trips,
       String username,
       String tripName,
       String homeCurrency,
@@ -79,7 +79,7 @@ public class VoteOutputData {
     return tripId;
   }
 
-  public List<VoteTripOption> getTrips() {
+  public List<VoteDayOption> getTrips() {
     return Collections.unmodifiableList(trips);
   }
 
