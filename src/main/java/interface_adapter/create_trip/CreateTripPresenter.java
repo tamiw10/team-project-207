@@ -2,7 +2,7 @@ package interface_adapter.create_trip;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.logged_in.LoggedInViewModel;
-import interface_adapter.trip.TripState;
+import interface_adapter.trip.TripViewModelState;
 import interface_adapter.trip.TripViewModel;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -37,7 +37,7 @@ public class CreateTripPresenter implements CreateTripOutputBoundary {
 
   @Override
   public void prepareSuccessView(CreateTripOutputData outputData) {
-    final TripState tripState = new TripState();
+    final TripViewModelState tripState = new TripViewModelState();
     tripState.setTripId(outputData.getTripId());
     tripState.setTitle(outputData.getName());
     tripState.setDetails(describe(outputData));
@@ -51,7 +51,7 @@ public class CreateTripPresenter implements CreateTripOutputBoundary {
 
   @Override
   public void prepareFailView(String errorMessage) {
-    final CreateTripState state = createTripViewModel.getState();
+    final CreateTripViewModelState state = createTripViewModel.getState();
     state.setErrorMessage(errorMessage);
     createTripViewModel.notifyStateChanged();
   }
@@ -69,7 +69,7 @@ public class CreateTripPresenter implements CreateTripOutputBoundary {
   }
 
   private void clearForm() {
-    createTripViewModel.setState(new CreateTripState());
+    createTripViewModel.setState(new CreateTripViewModelState());
     createTripViewModel.notifyStateChanged();
   }
 

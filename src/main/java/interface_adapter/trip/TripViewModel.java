@@ -16,13 +16,13 @@ public class TripViewModel {
 
   private final List<TripViewModelListener> listeners = new ArrayList<>();
 
-  private TripState state = new TripState();
+  private TripViewModelState state = new TripViewModelState();
 
-  public TripState getState() {
+  public TripViewModelState getState() {
     return state;
   }
 
-  public void setState(TripState state) {
+  public void setState(TripViewModelState state) {
     this.state = state;
   }
 

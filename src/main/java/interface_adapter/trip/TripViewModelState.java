@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** The state of the trip screen: the trip that is open, ready to display. */
-public class TripState {
+public class TripViewModelState {
 
   private String tripId = "";
   private String title = "";

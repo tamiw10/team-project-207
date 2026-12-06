@@ -1,7 +1,7 @@
 package view;
 
 import interface_adapter.create_trip.CreateTripController;
-import interface_adapter.trip.TripState;
+import interface_adapter.trip.TripViewModelState;
 import interface_adapter.trip.TripViewModel;
 import interface_adapter.trip.TripViewModelListener;
 import java.awt.Component;
@@ -54,7 +54,7 @@ public class TripView extends JPanel implements TripViewModelListener {
   /** The open trip changed: show its name, summary and members. */
   @Override
   public void stateChanged() {
-    final TripState state = viewModel.getState();
+    final TripViewModelState state = viewModel.getState();
     title.setText(state.getTitle());
     details.setText(state.getDetails());
     members.removeAll();

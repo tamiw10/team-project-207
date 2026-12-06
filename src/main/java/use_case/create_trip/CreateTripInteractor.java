@@ -8,7 +8,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import use_case.exchange_rate.ExchangeRateDataAccessInterface;
 import use_case.exchange_rate.ExchangeRateUnavailableException;
 
 /**
@@ -19,7 +18,7 @@ public class CreateTripInteractor implements CreateTripInputBoundary {
 
   private final CreateTripUserDataAccessInterface userDataAccess;
   private final CreateTripDataAccessInterface tripDataAccess;
-  private final ExchangeRateDataAccessInterface exchangeRates;
+  private final CreateTripExchangeRateDataAccessInterface exchangeRates;
   private final CreateTripOutputBoundary presenter;
 
   /**
@@ -33,7 +32,7 @@ public class CreateTripInteractor implements CreateTripInputBoundary {
   public CreateTripInteractor(
       CreateTripUserDataAccessInterface userDataAccess,
       CreateTripDataAccessInterface tripDataAccess,
-      ExchangeRateDataAccessInterface exchangeRates,
+      CreateTripExchangeRateDataAccessInterface exchangeRates,
       CreateTripOutputBoundary presenter) {
     this.userDataAccess = userDataAccess;
     this.tripDataAccess = tripDataAccess;

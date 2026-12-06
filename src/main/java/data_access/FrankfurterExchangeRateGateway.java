@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import org.json.JSONException;
 import org.json.JSONObject;
+import use_case.create_trip.CreateTripExchangeRateDataAccessInterface;
 import use_case.exchange_rate.ExchangeRateDataAccessInterface;
 import use_case.exchange_rate.ExchangeRateUnavailableException;
 import use_case.log_expense.LogExpenseExchangeRateDataAccessInterface;
@@ -22,7 +23,9 @@ import use_case.log_expense.LogExpenseExchangeRateDataAccessInterface;
  * for a dropdown.
  */
 public class FrankfurterExchangeRateGateway
-    implements ExchangeRateDataAccessInterface, LogExpenseExchangeRateDataAccessInterface {
+    implements ExchangeRateDataAccessInterface,
+        LogExpenseExchangeRateDataAccessInterface,
+        CreateTripExchangeRateDataAccessInterface {
 
   /** The public Frankfurter server. */
   public static final String DEFAULT_BASE_URL = "https://api.frankfurter.dev/v1";

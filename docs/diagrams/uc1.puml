@@ -31,7 +31,7 @@ else all checks pass
   CreateTripInteractor -> DAO : saveTrip(trip with creator and friends as members)
   CreateTripInteractor -> DAO : setCurrentTripId(tripId)
   CreateTripInteractor -> CreateTripPresenter : prepareSuccessView(CreateTripOutputData)
-  CreateTripPresenter -> TVM : set TripState (title, details, members),\nnotifyStateChanged()
+  CreateTripPresenter -> TVM : set TripViewModelState (title, details, members),\nnotifyStateChanged()
   CreateTripPresenter -> CreateTripViewModel : clear the form
   CreateTripPresenter -> TVM : setState("trip"), notifyViewChanged()
   TVM --> User : trip screen is shown

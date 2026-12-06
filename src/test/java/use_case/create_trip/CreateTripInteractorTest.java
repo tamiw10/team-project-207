@@ -16,7 +16,6 @@ import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import use_case.exchange_rate.ExchangeRateDataAccessInterface;
 import use_case.exchange_rate.ExchangeRateUnavailableException;
 
 class CreateTripInteractorTest {
@@ -40,13 +39,8 @@ class CreateTripInteractorTest {
   }
 
   private CreateTripInteractor interactor() {
-    final ExchangeRateDataAccessInterface rates =
-        new ExchangeRateDataAccessInterface() {
-          @Override
-          public double getRate(String from, String to) {
-            return 1.0;
-          }
-
+    final CreateTripExchangeRateDataAccessInterface rates =
+        new CreateTripExchangeRateDataAccessInterface() {
           @Override
           public List<String> getSupportedCurrencies() throws ExchangeRateUnavailableException {
             if (exchangeRatesDown) {
