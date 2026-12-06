@@ -1,5 +1,7 @@
 package use_case.log_expense;
 
+import java.time.LocalDate;
+
 /**
  * A saved expense as the Log Expense use case reports it to the presenter. It carries plain values
  * so the interface adapter layer does not depend on {@link entity.Expense}.
@@ -12,6 +14,7 @@ public final class LogExpenseItem {
   private final String currency;
   private final double amountInHomeCurrency;
   private final String category;
+  private final LocalDate date;
 
   /**
    * Creates an expense item.
@@ -22,6 +25,7 @@ public final class LogExpenseItem {
    * @param currency the ISO 4217 code the expense was paid in
    * @param amountInHomeCurrency the amount converted to the trip's home currency
    * @param category the display name of the expense's category
+   * @param date the day the money was spent
    */
   public LogExpenseItem(
       String description,
@@ -29,13 +33,15 @@ public final class LogExpenseItem {
       double amount,
       String currency,
       double amountInHomeCurrency,
-      String category) {
+      String category,
+      LocalDate date) {
     this.description = description;
     this.payerUsername = payerUsername;
     this.amount = amount;
     this.currency = currency;
     this.amountInHomeCurrency = amountInHomeCurrency;
     this.category = category;
+    this.date = date;
   }
 
   /**
@@ -90,5 +96,14 @@ public final class LogExpenseItem {
    */
   public String getCategory() {
     return category;
+  }
+
+  /**
+   * Returns the day the money was spent.
+   *
+   * @return the expense date
+   */
+  public LocalDate getDate() {
+    return date;
   }
 }

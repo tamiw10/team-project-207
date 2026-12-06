@@ -6,6 +6,7 @@ import entity.Trip;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
@@ -195,7 +196,7 @@ public class LogExpenseInteractor implements LogExpenseInputBoundary {
     return null;
   }
 
-  /** Converts the trip's saved expenses into plain items for the presenter. */
+  /** Converts the trip's saved expenses into plain items for the presenter, newest day first. */
   private List<LogExpenseItem> expenseItems(String tripId) {
     final List<LogExpenseItem> items = new ArrayList<>();
     for (Expense expense : tripDataAccess.getExpenses(tripId)) {
@@ -206,8 +207,11 @@ public class LogExpenseInteractor implements LogExpenseInputBoundary {
               expense.getAmount(),
               expense.getCurrency(),
               expense.getAmountInHomeCurrency(),
-              expense.getCategory().getDisplayName()));
+              expense.getCategory().getDisplayName(),
+              expense.getDate()));
     }
+    // Most recent day first; expenses on the same day keep the order they were logged in.
+    items.sort(Comparator.comparing(LogExpenseItem::getDate).reversed());
     return items;
   }
 

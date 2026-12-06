@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,9 @@ import use_case.log_expense.LogExpenseSelectTripOutputData;
 import use_case.log_expense.LogExpenseTripOption;
 
 class LogExpensePresenterTest {
+
+  private static final LocalDate JUNE_2 = LocalDate.of(2026, 6, 2);
+  private static final LocalDate JUNE_3 = LocalDate.of(2026, 6, 3);
 
   private AddExpenseViewModel viewModel;
   private LogExpensePresenter presenter;
@@ -35,7 +39,8 @@ class LogExpensePresenterTest {
             "t1",
             "Tokyo",
             "CAD",
-            List.of(new LogExpenseItem("Taxi", "tamima", 9000, "JPY", 80.56, "Transport"))));
+            List.of(
+                new LogExpenseItem("Taxi", "tamima", 9000, "JPY", 80.56, "Transport", JUNE_2))));
 
     final AddExpenseState state = viewModel.getState();
     assertEquals("jadyn", state.getUsername());
@@ -56,7 +61,7 @@ class LogExpensePresenterTest {
             "t1",
             "Tokyo",
             "CAD",
-            List.of(new LogExpenseItem("Flight", "jadyn", 1250, "CAD", 1250, "Flight"))));
+            List.of(new LogExpenseItem("Flight", "jadyn", 1250, "CAD", 1250, "Flight", JUNE_2))));
 
     final AddExpenseState state = viewModel.getState();
     assertEquals("Flight", state.getExpenses().get(0).getDescription());
@@ -70,7 +75,10 @@ class LogExpensePresenterTest {
   void noTripClearsPreviousTripTest() {
     presenter.prepareSuccessView(
         new LogExpenseOutputData(
-            "t1", "Tokyo", "CAD", List.of(new LogExpenseItem("A", "b", 1, "CAD", 1, "Food"))));
+            "t1",
+            "Tokyo",
+            "CAD",
+            List.of(new LogExpenseItem("A", "b", 1, "CAD", 1, "Food", JUNE_2))));
     presenter.prepareNoTripView("stranger", "No trip found. Create a trip first.");
 
     final AddExpenseState state = viewModel.getState();
@@ -113,5 +121,55 @@ class LogExpensePresenterTest {
     assertEquals("Amount must be a number.", state.getStatusMessage());
     assertTrue(state.isError());
     assertFalse(state.isClearForm());
+  }
+
+  @Test
+  void expenseRowsShowTheDayPaidTest() {
+    presenter.prepareSuccessView(
+        new LogExpenseOutputData(
+            "t1",
+            "Tokyo",
+            "CAD",
+            List.of(new LogExpenseItem("Sushi", "jadyn", 40, "CAD", 40, "Food", JUNE_2))));
+
+    final AddExpenseState.ExpenseRow row = viewModel.getState().getExpenses().get(0);
+    assertEquals("2026-06-02", row.getDayKey());
+    assertEquals("Tue, Jun 2, 2026", row.getDateLabel());
+  }
+
+  @Test
+  void dayOptionsTotalEachDayTest() {
+    presenter.prepareSuccessView(
+        new LogExpenseOutputData(
+            "t1",
+            "Tokyo",
+            "CAD",
+            List.of(
+                new LogExpenseItem("Museum", "jadyn", 25, "CAD", 25, "Activity", JUNE_3),
+                new LogExpenseItem("Sushi", "jadyn", 40, "CAD", 40, "Food", JUNE_2),
+                new LogExpenseItem("Taxi", "tamima", 9000, "JPY", 80.56, "Transport", JUNE_2))));
+
+    final List<AddExpenseState.DayOption> days = viewModel.getState().getDayOptions();
+    assertEquals(2, days.size());
+    assertEquals("2026-06-03", days.get(0).getKey());
+    assertEquals(1, days.get(0).getExpenseCount());
+    assertEquals("$25.00", days.get(0).getTotal());
+    assertEquals("2026-06-02", days.get(1).getKey());
+    assertEquals("Tue, Jun 2, 2026", days.get(1).toString());
+    assertEquals(2, days.get(1).getExpenseCount());
+    assertEquals("$120.56", days.get(1).getTotal());
+  }
+
+  @Test
+  void noTripClearsDayOptionsTest() {
+    presenter.prepareSuccessView(
+        new LogExpenseOutputData(
+            "t1",
+            "Tokyo",
+            "CAD",
+            List.of(new LogExpenseItem("A", "b", 1, "CAD", 1, "Food", JUNE_2))));
+    presenter.prepareNoTripView("stranger", "No trip found. Create a trip first.");
+
+    assertTrue(viewModel.getState().getDayOptions().isEmpty());
   }
 }
