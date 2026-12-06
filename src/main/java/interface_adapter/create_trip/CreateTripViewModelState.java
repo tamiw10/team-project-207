@@ -1,7 +1,7 @@
 package interface_adapter.create_trip;
 
 /** The state of the Create Trip form: what has been typed so far and the latest error. */
-public class CreateTripState {
+public class CreateTripViewModelState {
 
   private String name = "";
   private String destination = "";

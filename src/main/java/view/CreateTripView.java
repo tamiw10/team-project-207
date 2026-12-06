@@ -1,7 +1,7 @@
 package view;
 
 import interface_adapter.create_trip.CreateTripController;
-import interface_adapter.create_trip.CreateTripState;
+import interface_adapter.create_trip.CreateTripViewModelState;
 import interface_adapter.create_trip.CreateTripViewModel;
 import interface_adapter.create_trip.CreateTripViewModelListener;
 import java.awt.BorderLayout;
@@ -71,7 +71,7 @@ public class CreateTripView extends JPanel implements CreateTripViewModelListene
     final JButton create = new JButton(CreateTripViewModel.CREATE_BUTTON_LABEL);
     create.addActionListener(
         evt -> {
-          final CreateTripState state = viewModel.getState();
+          final CreateTripViewModelState state = viewModel.getState();
           controller.execute(
               state.getName(),
               state.getDestination(),
@@ -126,7 +126,7 @@ public class CreateTripView extends JPanel implements CreateTripViewModelListene
   /** The state changed: show the latest error, and clear the fields when the form was reset. */
   @Override
   public void stateChanged() {
-    final CreateTripState state = viewModel.getState();
+    final CreateTripViewModelState state = viewModel.getState();
     show(nameField, state.getName());
     show(destinationField, state.getDestination());
     show(startDateField, state.getStartDate());

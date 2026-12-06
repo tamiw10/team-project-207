@@ -22,13 +22,13 @@ public class CreateTripViewModel {
 
   private final List<CreateTripViewModelListener> listeners = new ArrayList<>();
 
-  private CreateTripState state = new CreateTripState();
+  private CreateTripViewModelState state = new CreateTripViewModelState();
 
-  public CreateTripState getState() {
+  public CreateTripViewModelState getState() {
     return state;
   }
 
-  public void setState(CreateTripState state) {
+  public void setState(CreateTripViewModelState state) {
     this.state = state;
   }
 
