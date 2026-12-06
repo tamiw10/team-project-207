@@ -1,0 +1,31 @@
+@startuml
+title Use Case 5: Vote on an activity idea
+
+actor User
+participant ActivitiesView
+participant VoteController
+participant VoteInteractor
+participant "Data access\n(trips, ideas)" as DAO
+participant VotePresenter
+participant ActivitiesViewModel
+
+User -> ActivitiesView : clicks Vote (or Unvote) on an idea
+ActivitiesView -> VoteController : vote(tripId, day, ideaId, username)
+VoteController -> VoteInteractor : execute(VoteInputData)
+VoteInteractor -> DAO : getTrip(tripId), getActivityIdeas(tripId)
+DAO --> VoteInteractor : trip, the ideas
+
+alt not allowed (not a member, idea not found, or no votes left)
+  VoteInteractor -> VotePresenter : prepareFailView(message)
+  VotePresenter -> ActivitiesViewModel : set error,\nnotifyStateChanged()
+  ActivitiesViewModel --> ActivitiesView : property change (observer)
+  ActivitiesView --> User : shows the error
+else vote added or taken back
+  VoteInteractor -> DAO : saveVote(idea)
+  VoteInteractor -> VoteInteractor : rank the day's ideas,\ncount the votes left
+  VoteInteractor -> VotePresenter : prepareSuccessView(VoteOutputData)
+  VotePresenter -> ActivitiesViewModel : set ranked ideas, votes left,\n"Vote counted" or "Vote removed", notifyStateChanged()
+  ActivitiesViewModel --> ActivitiesView : property change (observer)
+  ActivitiesView --> User : shows the new ranking
+end
+@enduml

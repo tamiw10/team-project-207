@@ -1,0 +1,32 @@
+@startuml
+title Use Case 2: Log a savings contribution
+
+actor User
+participant LogContributionView
+participant LogContributionController
+participant LogContributionInteractor
+participant "Data access\n(user, trips, contributions)" as DAO
+participant LogContributionPresenter
+participant LogContributionViewModel
+
+User -> LogContributionView : enters amount, date (and goal), clicks Log
+LogContributionView -> LogContributionController : execute(tripId, amount, date, goal)
+LogContributionController -> LogContributionInteractor : execute(LogContributionInputData)
+LogContributionInteractor -> DAO : getTrip(tripId), getCurrentUsername()
+DAO --> LogContributionInteractor : trip, username
+
+alt a check fails
+  LogContributionInteractor -> LogContributionPresenter : prepareFailView(message)
+  LogContributionPresenter -> LogContributionViewModel : set error message,\nnotifyStateChanged()
+  LogContributionViewModel --> LogContributionView : property change (observer)
+  LogContributionView --> User : shows the error, nothing is saved
+else all checks pass
+  LogContributionInteractor -> DAO : saveContribution(contribution)
+  LogContributionInteractor -> DAO : getContributions(tripId, username), getContributions(tripId)
+  DAO --> LogContributionInteractor : user and group contributions
+  LogContributionInteractor -> LogContributionPresenter : prepareSuccessView(LogContributionOutputData)
+  LogContributionPresenter -> LogContributionViewModel : set totals, weekly amounts,\non track, group progress, notifyStateChanged()
+  LogContributionViewModel --> LogContributionView : property change (observer)
+  LogContributionView --> User : shows progress and "Contribution Saved"
+end
+@enduml

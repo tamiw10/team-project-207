@@ -1,0 +1,39 @@
+@startuml
+title Use Case 1: Create a trip with members
+
+actor User
+participant CreateTripView
+participant CreateTripController
+participant CreateTripInteractor
+participant "Data access\n(users, trips)" as DAO
+participant "Exchange rate\nservice" as FX
+participant CreateTripPresenter
+participant CreateTripViewModel
+participant "TripViewModel and\nViewManagerModel" as TVM
+
+User -> CreateTripView : fills in the form, clicks Create
+CreateTripView -> CreateTripController : execute(name, destination, dates,\ncurrency, budget, friends)
+CreateTripController -> CreateTripInteractor : execute(CreateTripInputData)
+CreateTripInteractor -> DAO : getCurrentUsername()
+DAO --> CreateTripInteractor : creator (or none)
+
+CreateTripInteractor -> FX : getSupportedCurrencies()
+FX --> CreateTripInteractor : supported currencies
+CreateTripInteractor -> DAO : existsByName(each friend username)
+DAO --> CreateTripInteractor : true / false
+
+alt a check fails
+  CreateTripInteractor -> CreateTripPresenter : prepareFailView(message)
+  CreateTripPresenter -> CreateTripViewModel : set error message in state,\nnotifyStateChanged()
+  CreateTripViewModel --> CreateTripView : property change (observer)
+  CreateTripView --> User : shows the error in red, nothing is saved
+else all checks pass
+  CreateTripInteractor -> DAO : saveTrip(trip with creator and friends as members)
+  CreateTripInteractor -> DAO : setCurrentTripId(tripId)
+  CreateTripInteractor -> CreateTripPresenter : prepareSuccessView(CreateTripOutputData)
+  CreateTripPresenter -> TVM : set TripState (title, details, members),\nnotifyStateChanged()
+  CreateTripPresenter -> CreateTripViewModel : clear the form
+  CreateTripPresenter -> TVM : setState("trip"), notifyViewChanged()
+  TVM --> User : trip screen is shown
+end
+@enduml
