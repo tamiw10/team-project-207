@@ -1,10 +1,12 @@
 package use_case.daily_budget;
 
+import entity.Contribution;
 import entity.Expense;
 import entity.Trip;
+import java.time.LocalDate;
 import java.util.List;
 
-/** Reads the trips and expenses needed by the daily budget use case. */
+/** Reads trip data and persists a member's daily budget for the daily budget use case. */
 public interface DailyBudgetDataAccessInterface {
   /**
    * Finds the trips that the given user belongs to.
@@ -45,11 +47,21 @@ public interface DailyBudgetDataAccessInterface {
   List<Expense> getExpenses(String tripId);
 
   /**
-   * Saves a new daily budget for the trip.
+   * Reads all savings contributions recorded for the trip.
+   *
+   * @param tripId the trip whose contributions to load
+   * @return the trip's contributions
+   */
+  List<Contribution> getContributions(String tripId);
+
+  /**
+   * Saves a new personal daily budget for a trip member.
    *
    * @param trip the trip to update
+   * @param username the member whose personal budget is changing
+   * @param date the trip day whose budget is changing
    * @param amount the finite, nonnegative amount in the trip's home currency
    * @return whether the budget was saved
    */
-  boolean updateDailyBudget(Trip trip, double amount);
+  boolean updateDailyBudget(Trip trip, String username, LocalDate date, double amount);
 }

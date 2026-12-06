@@ -4,6 +4,7 @@ import entity.ActivityIdea;
 import entity.Contribution;
 import entity.Expense;
 import entity.Trip;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -115,21 +116,28 @@ public class InMemoryTripDataAccess
   }
 
   /**
-   * Saves the new daily budget and restores the previous amount in memory if saving fails.
+   * Saves the member's budget for one date and restores it if saving fails.
    *
    * @param trip the stored trip whose budget is changing
+   * @param username the member whose personal budget is changing
+   * @param date the trip day whose budget is changing
    * @param amount the new daily budget in the trip's home currency
    * @return whether the new budget was saved
    */
   @Override
-  public boolean updateDailyBudget(Trip trip, double amount) {
-    final double previousBudget = trip.getDailyBudget();
-    trip.setDailyBudget(amount);
+  public boolean updateDailyBudget(Trip trip, String username, LocalDate date, double amount) {
+    final boolean hadOverride = trip.hasDailyBudget(username, date);
+    final double previousBudget = trip.getDailyBudget(username, date);
+    trip.setDailyBudget(username, date, amount);
     try {
       saveTrip(trip);
       return true;
     } catch (DataAccessException exception) {
-      trip.setDailyBudget(previousBudget);
+      if (hadOverride) {
+        trip.setDailyBudget(username, date, previousBudget);
+      } else {
+        trip.clearDailyBudget(username, date);
+      }
       return false;
     }
   }
@@ -181,6 +189,7 @@ public class InMemoryTripDataAccess
    * @param tripId the trip
    * @return the trip's contributions
    */
+  @Override
   public List<Contribution> getContributions(String tripId) {
     final List<Contribution> result = new ArrayList<>();
     for (Contribution contribution : contributions.values()) {

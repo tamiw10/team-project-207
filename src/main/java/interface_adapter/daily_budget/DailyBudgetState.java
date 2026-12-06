@@ -4,7 +4,7 @@ import java.util.List;
 
 /** The visible trip choices, last valid summary, and feedback. */
 public final class DailyBudgetState {
-  private final List<DailyBudgetTripChoice> trips;
+  private final List<DailyBudgetTripChoiceViewModel> trips;
   private final BudgetSummary summary;
   private final String message;
   private final boolean error;
@@ -18,8 +18,7 @@ public final class DailyBudgetState {
    * @param error whether the feedback describes a failure
    */
   DailyBudgetState(
-      List<DailyBudgetTripChoice> trips, BudgetSummary summary,
-      String message, boolean error) {
+      List<DailyBudgetTripChoiceViewModel> trips, BudgetSummary summary, String message, boolean error) {
     this.trips = List.copyOf(trips);
     this.summary = summary;
     this.message = message;
@@ -31,7 +30,7 @@ public final class DailyBudgetState {
    *
    * @return the available trip choices
    */
-  public List<DailyBudgetTripChoice> getTrips() {
+  public List<DailyBudgetTripChoiceViewModel> getTrips() {
     return trips;
   }
 
@@ -66,6 +65,7 @@ public final class DailyBudgetState {
   public static final class BudgetSummary {
     private final String date;
     private final String dailyBudget;
+    private final String averageContributionPerMember;
     private final String allowance;
     private final String carryOver;
     private final String spent;
@@ -84,7 +84,8 @@ public final class DailyBudgetState {
      * Creates and {@link BudgetSummary} of trip for Daily Budget use case.
      *
      * @param date date of trip that budget is for
-     * @param dailyBudget budget set for {@param date}
+     * @param dailyBudget the member's daily budget
+     * @param averageContributionPerMember logged contributions divided by trip members
      * @param allowance what is allowed to be spent
      * @param carryOver whatever was left unspent on earlier dates minus what was overspent
      * @param spent what was spent on {@param date}
@@ -99,12 +100,26 @@ public final class DailyBudgetState {
      * @param dayOverBudget amount user has gone over that day's budget so far
      * @param tripOverBudget amount user has gone over the trip's budget so far
      */
-    public BudgetSummary(String date, String dailyBudget, String allowance, String carryOver,
-        String spent, String remaining, String dayOverage, String projectedCost,
-        String totalBudget, String projectedOverage, java.util.List<String> categoryLines,
-        int dailyProgress, int tripProgress, boolean dayOverBudget, boolean tripOverBudget) {
+    public BudgetSummary(
+        String date,
+        String dailyBudget,
+        String averageContributionPerMember,
+        String allowance,
+        String carryOver,
+        String spent,
+        String remaining,
+        String dayOverage,
+        String projectedCost,
+        String totalBudget,
+        String projectedOverage,
+        java.util.List<String> categoryLines,
+        int dailyProgress,
+        int tripProgress,
+        boolean dayOverBudget,
+        boolean tripOverBudget) {
       this.date = date;
       this.dailyBudget = dailyBudget;
+      this.averageContributionPerMember = averageContributionPerMember;
       this.allowance = allowance;
       this.carryOver = carryOver;
       this.spent = spent;
@@ -126,6 +141,10 @@ public final class DailyBudgetState {
 
     public String getDailyBudget() {
       return dailyBudget;
+    }
+
+    public String getAverageContributionPerMember() {
+      return averageContributionPerMember;
     }
 
     public String getAllowance() {

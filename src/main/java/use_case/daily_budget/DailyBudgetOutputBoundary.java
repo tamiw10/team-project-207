@@ -9,7 +9,7 @@ public interface DailyBudgetOutputBoundary {
    *
    * @param trips the signed-in member's trips, with the current trip first if available
    */
-  void showTrips(List<DailyBudgetTripOption> trips);
+  void showTrips(List<DailyBudgetTripOptionOutputData> trips);
 
   /**
    * Presents a calculated budget summary.

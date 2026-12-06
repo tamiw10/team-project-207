@@ -37,6 +37,19 @@ public final class TripJsonMapper {
     for (Map.Entry<String, Double> entry : trip.getSavingsGoals().entrySet()) {
       goals.put(entry.getKey(), entry.getValue());
     }
+    final JSONObject memberBudgets = new JSONObject();
+    for (Map.Entry<String, Double> entry : trip.getMemberDailyBudgets().entrySet()) {
+      memberBudgets.put(entry.getKey(), entry.getValue());
+    }
+    final JSONObject datedBudgets = new JSONObject();
+    for (Map.Entry<String, Map<LocalDate, Double>> member :
+        trip.getMemberDailyBudgetsByDate().entrySet()) {
+      final JSONObject budgets = new JSONObject();
+      for (Map.Entry<LocalDate, Double> entry : member.getValue().entrySet()) {
+        budgets.put(entry.getKey().toString(), entry.getValue());
+      }
+      datedBudgets.put(member.getKey(), budgets);
+    }
     return new JSONObject()
         .put(ID, trip.getId())
         .put("name", trip.getName())
@@ -47,7 +60,9 @@ public final class TripJsonMapper {
         .put("dailyBudget", trip.getDailyBudget())
         .put("owner", trip.getOwnerUsername())
         .put("members", new JSONArray(trip.getMemberUsernames()))
-        .put("savingsGoals", goals);
+        .put("savingsGoals", goals)
+        .put("memberDailyBudgets", memberBudgets)
+        .put("memberDailyBudgetsByDate", datedBudgets);
   }
 
   /**
@@ -73,6 +88,21 @@ public final class TripJsonMapper {
     final JSONObject goals = json.getJSONObject("savingsGoals");
     for (String member : goals.keySet()) {
       trip.setSavingsGoal(member, goals.getDouble(member));
+    }
+    final JSONObject memberBudgets = json.optJSONObject("memberDailyBudgets");
+    if (memberBudgets != null) {
+      for (String member : memberBudgets.keySet()) {
+        trip.setDailyBudget(member, memberBudgets.getDouble(member));
+      }
+    }
+    final JSONObject datedBudgets = json.optJSONObject("memberDailyBudgetsByDate");
+    if (datedBudgets != null) {
+      for (String member : datedBudgets.keySet()) {
+        final JSONObject budgets = datedBudgets.getJSONObject(member);
+        for (String date : budgets.keySet()) {
+          trip.setDailyBudget(member, LocalDate.parse(date), budgets.getDouble(date));
+        }
+      }
     }
     return trip;
   }

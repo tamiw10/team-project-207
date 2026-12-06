@@ -3,7 +3,7 @@ package use_case.daily_budget;
 import java.time.LocalDate;
 
 /** The information needed to choose a trip and enter one of its dates. */
-public final class DailyBudgetTripOption {
+public final class DailyBudgetTripOptionOutputData {
   private final String id;
   private final String label;
   private final LocalDate start;
@@ -17,7 +17,7 @@ public final class DailyBudgetTripOption {
    * @param start the first day of the trip
    * @param end the last day of the trip, inclusive
    */
-  public DailyBudgetTripOption(String id, String label, LocalDate start, LocalDate end) {
+  public DailyBudgetTripOptionOutputData(String id, String label, LocalDate start, LocalDate end) {
     this.id = id;
     this.label = label;
     this.start = start;

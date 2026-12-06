@@ -3,7 +3,7 @@ package view;
 import interface_adapter.daily_budget.DailyBudgetController;
 import interface_adapter.daily_budget.DailyBudgetState;
 import interface_adapter.daily_budget.DailyBudgetState.BudgetSummary;
-import interface_adapter.daily_budget.DailyBudgetTripChoice;
+import interface_adapter.daily_budget.DailyBudgetTripChoiceViewModel;
 import interface_adapter.daily_budget.DailyBudgetViewModel;
 import interface_adapter.daily_budget.DailyBudgetViewModelListener;
 import java.awt.BorderLayout;
@@ -28,11 +28,11 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
   private final DailyBudgetViewModel model;
   private DailyBudgetController controller;
   private Runnable backAction = () -> {};
-  private List<DailyBudgetTripChoice> displayedTrips = List.of();
+  private List<DailyBudgetTripChoiceViewModel> displayedTrips = List.of();
   private BudgetSummary displayedSummary;
   private boolean updatingPickers;
 
-  private final JComboBox<DailyBudgetTripChoice> trips = new JComboBox<>();
+  private final JComboBox<DailyBudgetTripChoiceViewModel> trips = new JComboBox<>();
   private final JComboBox<LocalDate> days = new JComboBox<>();
   private final JTextField budget = new JTextField(10);
   private final JButton update = new JButton("Update Budget");
@@ -58,7 +58,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     controls.add(row(back, title));
     controls.add(row(labelFor("Trip", trips), trips));
     controls.add(row(labelFor("Day", days), days));
-    controls.add(row(labelFor("Daily budget", budget), budget, update));
+    controls.add(row(labelFor("Your budget for this day", budget), budget, update));
     controls.add(row(feedback));
     add(controls, BorderLayout.NORTH);
 
@@ -82,7 +82,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
         });
     update.addActionListener(
         event -> {
-          final DailyBudgetTripChoice trip = selectedTrip();
+          final DailyBudgetTripChoiceViewModel trip = selectedTrip();
           if (trip != null) {
             controller.changeBudget(trip.getId(), selectedDay(), budget.getText());
           }
@@ -118,7 +118,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
       displayedTrips = state.getTrips();
       updatingPickers = true;
       trips.setModel(new DefaultComboBoxModel<>(
-          displayedTrips.toArray(new DailyBudgetTripChoice[0])));
+          displayedTrips.toArray(new DailyBudgetTripChoiceViewModel[0])));
       updatingPickers = false;
       selectTrip();
       return;
@@ -132,7 +132,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
 
   /** Loads the selected trip's date range and requests its first day. */
   private void selectTrip() {
-    final DailyBudgetTripChoice trip = selectedTrip();
+    final DailyBudgetTripChoiceViewModel trip = selectedTrip();
     final boolean hasTrip = trip != null;
     days.setEnabled(hasTrip);
     budget.setEnabled(hasTrip);
@@ -159,8 +159,8 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
   }
 
   /** Returns the selected trip, or {@code null} if there is none. */
-  private DailyBudgetTripChoice selectedTrip() {
-    return (DailyBudgetTripChoice) trips.getSelectedItem();
+  private DailyBudgetTripChoiceViewModel selectedTrip() {
+    return (DailyBudgetTripChoiceViewModel) trips.getSelectedItem();
   }
 
   /** Returns the selected day, or {@code null} if there is none. */
@@ -170,7 +170,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
 
   /** Requests a summary for the current selection. */
   private void requestDay() {
-    final DailyBudgetTripChoice trip = selectedTrip();
+    final DailyBudgetTripChoiceViewModel trip = selectedTrip();
     if (trip != null) {
       controller.showDay(trip.getId(), selectedDay());
     }
@@ -186,16 +186,20 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     addSectionSpace();
 
     final JPanel dailyCard = sectionCard();
-    dailyCard.add(sectionHeading("Today's budget"));
+    dailyCard.add(sectionHeading("Your budget today"));
+    dailyCard.add(
+        new JLabel(
+            "Shared contributions per person (group total ÷ members): "
+                + data.getAverageContributionPerMember()));
     dailyCard.add(new JLabel("Allowed: " + data.getAllowance()));
     dailyCard.add(
         new JLabel(
-            "Daily budget: "
+            "Your daily budget: "
                 + data.getDailyBudget()
                 + "   ·   Carry-over: "
                 + data.getCarryOver()));
     dailyCard.add(progressBar(data.getDailyProgress(), data.isDayOverBudget()));
-    dailyCard.add(new JLabel("Spent: " + data.getSpent()));
+    dailyCard.add(new JLabel("Your share spent: " + data.getSpent()));
     if (data.isDayOverBudget()) {
       addWarning(dailyCard, "Over the day's allowance by " + data.getDayOverage());
     } else {
@@ -205,7 +209,7 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     addSectionSpace();
 
     final JPanel categoryCard = sectionCard();
-    categoryCard.add(sectionHeading("Spending by category"));
+    categoryCard.add(sectionHeading("Your share by category"));
     if (data.getCategoryLines().isEmpty()) {
       categoryCard.add(new JLabel("No expenses for this day."));
     }
@@ -218,13 +222,17 @@ public final class DailyBudgetView extends JPanel implements DailyBudgetViewMode
     addSectionSpace();
 
     final JPanel tripCard = sectionCard();
-    tripCard.add(sectionHeading("Trip budget projection"));
+    tripCard.add(sectionHeading("Your trip budget projection"));
     tripCard.add(
         emphasized(
-            "Projected trip cost: " + data.getProjectedCost() + " of " + data.getTotalBudget()));
+            "Your projected trip cost: "
+                + data.getProjectedCost()
+                + " of "
+                + data.getTotalBudget()));
     tripCard.add(progressBar(data.getTripProgress(), data.isTripOverBudget()));
     if (data.isTripOverBudget()) {
-      addWarning(tripCard, "Projected to go over the trip budget by " + data.getProjectedOverage());
+      addWarning(
+          tripCard, "Projected to go over your trip budget by " + data.getProjectedOverage());
     } else {
       tripCard.add(new JLabel("Within the trip budget at this pace."));
     }

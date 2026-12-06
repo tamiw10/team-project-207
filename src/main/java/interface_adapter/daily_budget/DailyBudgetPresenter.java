@@ -1,6 +1,5 @@
 package interface_adapter.daily_budget;
 
-import entity.ExpenseCategory;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -8,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import use_case.daily_budget.DailyBudgetOutputBoundary;
 import use_case.daily_budget.DailyBudgetOutputData;
-import use_case.daily_budget.DailyBudgetTripOption;
+import use_case.daily_budget.DailyBudgetTripOptionOutputData;
 
 /** Updates the budget screen after a request succeeds or fails. */
 public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
@@ -29,11 +28,11 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
    * @param trips the member's available trips
    */
   @Override
-  public void showTrips(List<DailyBudgetTripOption> trips) {
-    final List<DailyBudgetTripChoice> choices = new ArrayList<>();
-    for (DailyBudgetTripOption trip : trips) {
-      choices.add(new DailyBudgetTripChoice(
-          trip.getId(), trip.toString(), trip.getStart(), trip.getEnd()));
+  public void showTrips(List<DailyBudgetTripOptionOutputData> trips) {
+    final List<DailyBudgetTripChoiceViewModel> choices = new ArrayList<>();
+    for (DailyBudgetTripOptionOutputData trip : trips) {
+      choices.add(
+          new DailyBudgetTripChoiceViewModel(trip.getId(), trip.toString(), trip.getStart(), trip.getEnd()));
     }
     show(new DailyBudgetState(choices, null, "", false));
   }
@@ -70,12 +69,13 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
   private static DailyBudgetState.BudgetSummary format(DailyBudgetOutputData data) {
     final String currency = data.getCurrency();
     final List<String> categories = new ArrayList<>();
-    for (Map.Entry<ExpenseCategory, BigDecimal> entry : data.getCategoryTotals().entrySet()) {
-      categories.add(entry.getKey().getDisplayName() + ": " + money(entry.getValue(), currency));
+    for (Map.Entry<String, BigDecimal> entry : data.getCategoryTotals().entrySet()) {
+      categories.add(categoryName(entry.getKey()) + ": " + money(entry.getValue(), currency));
     }
     return new DailyBudgetState.BudgetSummary(
         data.getDate().toString(),
         data.getDailyBudget().stripTrailingZeros().toPlainString(),
+        money(data.getAverageContributionPerMember(), currency),
         money(data.getAllowance(), currency),
         money(data.getCarryOver(), currency),
         money(data.getSpent(), currency),
@@ -95,8 +95,33 @@ public final class DailyBudgetPresenter implements DailyBudgetOutputBoundary {
     if (total.signum() <= 0) {
       return amount.signum() > 0 ? 100 : 0;
     }
-    return amount.multiply(BigDecimal.valueOf(100)).divide(total, 0, RoundingMode.HALF_UP)
-        .max(BigDecimal.ZERO).min(BigDecimal.valueOf(100)).intValue();
+    return amount
+        .multiply(BigDecimal.valueOf(100))
+        .divide(total, 0, RoundingMode.HALF_UP)
+        .max(BigDecimal.ZERO)
+        .min(BigDecimal.valueOf(100))
+        .intValue();
+  }
+
+  private static String categoryName(String categoryCode) {
+    switch (categoryCode) {
+      case "FLIGHT":
+        return "Flight";
+      case "TRANSPORT":
+        return "Transport";
+      case "FOOD":
+        return "Food";
+      case "LODGING":
+        return "Lodging";
+      case "ACTIVITY":
+        return "Activity";
+      case "SHOPPING":
+        return "Shopping";
+      case "OTHER":
+        return "Other";
+      default:
+        return categoryCode;
+    }
   }
 
   private static String money(BigDecimal amount, String currency) {
