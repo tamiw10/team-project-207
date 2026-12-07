@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import data_access.InMemoryTripDataAccess;
 import data_access.JsonFileTripDataAccess;
+import entity.Contribution;
 import entity.Expense;
 import entity.ExpenseCategory;
 import entity.Trip;
@@ -40,6 +41,7 @@ class DailyBudgetInteractorTest {
   @Test
   void firstDayWithNoExpensesHasFullAllowanceAndZeroProjection() {
     saveExpense(storage, "later", START.plusDays(1), ExpenseCategory.FOOD, 43);
+    saveExpense(storage, "before-trip", START.minusDays(1), ExpenseCategory.FOOD, 25);
 
     interactor.execute(day(0));
 
@@ -179,6 +181,7 @@ class DailyBudgetInteractorTest {
   }
 
   @ParameterizedTest
+  @NullSource
   @ValueSource(strings = {"", "abc", "-1", "NaN", "Infinity", "1e999"})
   void invalidAmountKeepsTheCurrentBudgetAndSummary(String amount) {
     interactor.execute(day(0));
@@ -202,6 +205,14 @@ class DailyBudgetInteractorTest {
   }
 
   @Test
+  void rejectsUnknownTrip() {
+    interactor.execute(new DailyBudgetInputData("missing", START));
+
+    assertEquals("Choose a trip you belong to.", presenter.error);
+    assertNull(presenter.summary);
+  }
+
+  @Test
   void showsOnlyTripsThatTheSignedInUserBelongsTo() {
     storage.saveTrip(createTrip("other", 7, "casey"));
     storage.setCurrentTripId("other");
@@ -210,6 +221,40 @@ class DailyBudgetInteractorTest {
 
     assertEquals(1, presenter.trips.size());
     assertEquals(TRIP_ID, presenter.trips.get(0).getId());
+  }
+
+  @Test
+  void signedOutUserOpensWithNoTripChoices() {
+    username = null;
+
+    interactor.open();
+
+    assertTrue(presenter.trips.isEmpty());
+  }
+
+  @Test
+  void contributionPoolIsSplitEvenlyAcrossTripMembers() {
+    storage.getTrip(TRIP_ID).addMember("casey");
+    storage.saveContribution(
+        new Contribution("pool", TRIP_ID, "alex", 300, START.minusDays(5)));
+
+    interactor.execute(day(0));
+
+    assertAmount("150.00", result().getAverageContributionPerMember());
+  }
+
+  @Test
+  void reportsWhenSavingTheDailyBudgetFails() {
+    final FailingBudgetDataAccess failingStorage = new FailingBudgetDataAccess();
+    failingStorage.saveTrip(createTrip(TRIP_ID, 7, username));
+    final DailyBudgetInteractor failingInteractor =
+        new DailyBudgetInteractor(failingStorage, () -> username, presenter);
+
+    failingInteractor.changeBudget(new ChangeBudgetInputData(day(0), "100"));
+
+    assertEquals("Could not save the daily budget. Please try again.", presenter.error);
+    assertNull(presenter.summary);
+    assertEquals(250.0, failingStorage.getTrip(TRIP_ID).getDailyBudget());
   }
 
   @Test
@@ -290,6 +335,13 @@ class DailyBudgetInteractorTest {
     @Override
     public void showError(String message) {
       error = message;
+    }
+  }
+
+  private static final class FailingBudgetDataAccess extends InMemoryTripDataAccess {
+    @Override
+    public boolean updateDailyBudget(Trip trip, String username, LocalDate date, double amount) {
+      return false;
     }
   }
 }
