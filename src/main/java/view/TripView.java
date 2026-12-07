@@ -1,9 +1,9 @@
 package view;
 
 import interface_adapter.create_trip.CreateTripController;
-import interface_adapter.trip.TripViewModelState;
 import interface_adapter.trip.TripViewModel;
 import interface_adapter.trip.TripViewModelListener;
+import interface_adapter.trip.TripViewModelState;
 import java.awt.Component;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
