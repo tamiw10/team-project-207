@@ -1,9 +1,9 @@
 package view;
 
 import interface_adapter.create_trip.CreateTripController;
-import interface_adapter.create_trip.CreateTripViewModelState;
 import interface_adapter.create_trip.CreateTripViewModel;
 import interface_adapter.create_trip.CreateTripViewModelListener;
+import interface_adapter.create_trip.CreateTripViewModelState;
 import java.awt.BorderLayout;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;

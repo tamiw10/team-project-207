@@ -2,8 +2,8 @@ package interface_adapter.create_trip;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.logged_in.LoggedInViewModel;
-import interface_adapter.trip.TripViewModelState;
 import interface_adapter.trip.TripViewModel;
+import interface_adapter.trip.TripViewModelState;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import use_case.create_trip.CreateTripOutputBoundary;

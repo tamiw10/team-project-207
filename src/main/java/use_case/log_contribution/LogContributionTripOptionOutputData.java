@@ -1,7 +1,7 @@
 package use_case.log_contribution;
 
 /** Information needed to select a trip for Use Case 2: Log a Savings Contribution. */
-public final class LogContributionTripOption {
+public final class LogContributionTripOptionOutputData {
   private final String id;
   private final String label;
 
@@ -11,7 +11,7 @@ public final class LogContributionTripOption {
    * @param id id of the trip
    * @param label text displayed to user for this trip option
    */
-  public LogContributionTripOption(String id, String label) {
+  public LogContributionTripOptionOutputData(String id, String label) {
     this.id = id;
     this.label = label;
   }

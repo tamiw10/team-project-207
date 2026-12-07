@@ -2,10 +2,10 @@ package view;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.log_contribution.LogContributionController;
-import interface_adapter.log_contribution.LogContributionState;
-import interface_adapter.log_contribution.LogContributionTripChoice;
 import interface_adapter.log_contribution.LogContributionViewModel;
 import interface_adapter.log_contribution.LogContributionViewModelListener;
+import interface_adapter.log_contribution.LogContributionViewModelState;
+import interface_adapter.log_contribution.LogContributionViewModelTripChoice;
 import interface_adapter.logged_in.LoggedInViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -71,8 +71,8 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
   private final JProgressBar groupProgressBar = new JProgressBar(0, 100);
 
   // Dropdown menu of trips
-  private final JComboBox<LogContributionTripChoice> tripDropDown = new JComboBox<>();
-  private List<LogContributionTripChoice> displayedTrips = List.of();
+  private final JComboBox<LogContributionViewModelTripChoice> tripDropDown = new JComboBox<>();
+  private List<LogContributionViewModelTripChoice> displayedTrips = List.of();
   private boolean updatingPickers;
 
   /**
@@ -88,12 +88,12 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
 
     personalProgressBar.setForeground(SUCCESS_COLOUR);
     personalProgressBar.setStringPainted(true);
-    personalProgressBar.setPreferredSize(new Dimension (0, 30));
+    personalProgressBar.setPreferredSize(new Dimension(0, 30));
     personalProgressBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
     personalProgressBar.setAlignmentX(Component.LEFT_ALIGNMENT);
     groupProgressBar.setForeground(BLUE);
     groupProgressBar.setStringPainted(true);
-    groupProgressBar.setPreferredSize(new Dimension (0, 30));
+    groupProgressBar.setPreferredSize(new Dimension(0, 30));
     groupProgressBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
     groupProgressBar.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -195,7 +195,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
 
     // Action listeners
     logContributionButton.addActionListener(evt -> {
-      final LogContributionTripChoice trip = selectedTrip();
+      final LogContributionViewModelTripChoice trip = selectedTrip();
       if (trip != null && logContributionController != null) {
         logContributionController.execute(
             trip.getId(),
@@ -206,7 +206,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     });
 
     tripDropDown.addActionListener(evt -> {
-      final LogContributionTripChoice chosen = selectedTrip();
+      final LogContributionViewModelTripChoice chosen = selectedTrip();
       if (!updatingPickers && (chosen != null) && (logContributionController != null)) {
         logContributionController.selectTrip(chosen.getId());
       }
@@ -242,7 +242,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
    */
   @Override
   public void stateChanged() {
-    final LogContributionState state = logContributionViewModel.getState();
+    final LogContributionViewModelState state = logContributionViewModel.getState();
 
     updatingPickers = true;
 
@@ -252,7 +252,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
       tripDropDown.setModel(
           new DefaultComboBoxModel<>(
               state.getTrips().toArray(
-                      new LogContributionTripChoice[0]
+                      new LogContributionViewModelTripChoice[0]
               )
           )
       );
@@ -271,7 +271,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
    * Creates the updated view before and after a user logs a savings contribution.
    */
   public void updateView() {
-    final LogContributionState state = logContributionViewModel.getState();
+    final LogContributionViewModelState state = logContributionViewModel.getState();
     final String tripName = state.getTripName();
     headerLabel.setText(
         tripName == null || tripName.isBlank() ? "Savings" : "Savings - " + tripName);
@@ -363,7 +363,7 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
    * View when user selects a trip.
    */
   private void selectTrip() {
-    final LogContributionTripChoice trip = selectedTrip();
+    final LogContributionViewModelTripChoice trip = selectedTrip();
     final boolean hasTrip = trip != null;
     amountField.setEnabled(hasTrip);
     dateField.setEnabled(hasTrip);
@@ -377,8 +377,8 @@ public class LogContributionView extends JPanel implements LogContributionViewMo
     updateView();
   }
 
-  private LogContributionTripChoice selectedTrip() {
-    return (LogContributionTripChoice) tripDropDown.getSelectedItem();
+  private LogContributionViewModelTripChoice selectedTrip() {
+    return (LogContributionViewModelTripChoice) tripDropDown.getSelectedItem();
   }
 
   /**

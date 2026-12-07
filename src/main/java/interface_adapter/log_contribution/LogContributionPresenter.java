@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import use_case.log_contribution.LogContributionOutputBoundary;
 import use_case.log_contribution.LogContributionOutputData;
-import use_case.log_contribution.LogContributionTripOption;
+import use_case.log_contribution.LogContributionTripOptionOutputData;
 
 /** Presenter for Use Case 2: Log a Savings Contribution. */
 public class LogContributionPresenter implements LogContributionOutputBoundary {
@@ -22,29 +22,30 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
   }
 
   /**
-   * Shows a list of {@link LogContributionTripOption} that the user is a part of.
+   * Shows a list of {@link LogContributionTripOptionOutputData} that the user is a part of.
    *
    * @param trips list of trips that user is a part of
    */
   @Override
-  public void showTrips(List<LogContributionTripOption> trips) {
-    final List<LogContributionTripChoice> choices = new ArrayList<>();
-    for (LogContributionTripOption trip : trips) {
-      choices.add(new LogContributionTripChoice(
+  public void showTrips(List<LogContributionTripOptionOutputData> trips) {
+    final List<LogContributionViewModelTripChoice> choices = new ArrayList<>();
+    for (LogContributionTripOptionOutputData trip : trips) {
+      choices.add(new LogContributionViewModelTripChoice(
           trip.getId(),
           trip.toString()));
     }
-    LogContributionState logContributionState = logContributionViewModel.getState();
-    logContributionState.setTrips(choices);
+    LogContributionViewModelState logContributionViewModelState
+        = logContributionViewModel.getState();
+    logContributionViewModelState.setTrips(choices);
 
     if (trips.isEmpty()) {
-      logContributionState.setStatusMessage(
+      logContributionViewModelState.setStatusMessage(
           "You don't have any trips yet. Create or join a trip first.");
 
     } else {
-      logContributionState.setStatusMessage("");
+      logContributionViewModelState.setStatusMessage("");
     }
-    logContributionViewModel.setState(logContributionState);
+    logContributionViewModel.setState(logContributionViewModelState);
     logContributionViewModel.notifyStateChanged();
   }
 
@@ -56,7 +57,7 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
    */
   @Override
   public void prepareTripView(LogContributionOutputData outputData) {
-    final LogContributionState state = logContributionViewModel.getState();
+    final LogContributionViewModelState state = logContributionViewModel.getState();
     state.setTripId(outputData.getTripId());
     state.setTripName(outputData.getTripName());
     state.setHomeCurrency(outputData.getHomeCurrency());
@@ -104,7 +105,7 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
    */
   @Override
   public void prepareSuccessView(LogContributionOutputData outputData) {
-    final LogContributionState state = logContributionViewModel.getState();
+    final LogContributionViewModelState state = logContributionViewModel.getState();
     state.setTripId(outputData.getTripId());
     state.setTripName(outputData.getTripName());
     state.setHomeCurrency(outputData.getHomeCurrency());
@@ -152,7 +153,7 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
    */
   @Override
   public void prepareFailView(String errorMessage) {
-    final LogContributionState state = logContributionViewModel.getState();
+    final LogContributionViewModelState state = logContributionViewModel.getState();
     state.setStatusMessage(errorMessage);
     state.setError(true);
     state.setClearForm(false);

@@ -266,7 +266,7 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
     final JLabel description = new JLabel(expense.getDescription());
     description.setFont(description.getFont().deriveFont(Font.BOLD));
     text.add(description);
-    final JLabel details = new JLabel(expense.getDateLabel() + "  \u00b7  Paid by " + payer);
+    final JLabel details = new JLabel(expense.getDateLabel() + " · Paid by " + payer);
     details.setForeground(Theme.SKY_DARK);
     text.add(details);
 
@@ -344,7 +344,7 @@ public class AddExpenseView extends JPanel implements AddExpenseViewModelListene
     final String countText = count + (count == 1 ? " expense" : " expenses");
     if (selected instanceof DayOption) {
       expenseCount.setText(
-          countText + " \u00b7 " + ((DayOption) selected).getTotal() + " "
+          countText + " · " + ((DayOption) selected).getTotal() + " "
               + state.getHomeCurrency());
     } else {
       expenseCount.setText(countText + " in " + state.getHomeCurrency());
