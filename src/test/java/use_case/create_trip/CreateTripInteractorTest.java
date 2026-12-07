@@ -239,6 +239,30 @@ class CreateTripInteractorTest {
   }
 
   @Test
+  void rejectsWhenSignedInUsernameIsBlank() {
+    users.setCurrentUsername("  ");
+
+    interactor().execute(validInput());
+
+    assertEquals("You must be signed in to create a trip.", presenter.error);
+    assertNull(presenter.success);
+  }
+
+  @Test
+  void rejectsBudgetThatIsInfinite() {
+    interactor().execute(input("Trip", "Tokyo", "2027-02-13", "2027-02-19", "CAD", "Infinity"));
+
+    assertRejected("Daily budget must be a number");
+  }
+
+  @Test
+  void ignoresAMissingFriendEntry() {
+    interactor().execute(validInput("amelia", null));
+
+    assertEquals(Arrays.asList("tamima", "amelia"), presenter.success.getMemberUsernames());
+  }
+
+  @Test
   void showsFormAndGoesHome() {
     final CreateTripInteractor interactor = interactor();
 
