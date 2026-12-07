@@ -54,6 +54,9 @@ class TripTest {
         () -> new Trip("t1", "", "Japan", START, END, "CAD", 200, "tamima"));
     assertThrows(
         IllegalArgumentException.class,
+        () -> new Trip("t1", "Tokyo", "Japan", START, END, "CAD", Double.POSITIVE_INFINITY, "tamima"));
+    assertThrows(
+        IllegalArgumentException.class,
         () -> new Trip("t1", "Tokyo", "Japan", null, END, "CAD", 200, "tamima"));
     assertThrows(
         IllegalArgumentException.class,
@@ -94,6 +97,87 @@ class TripTest {
     trip.setDailyBudget(100);
     assertEquals(100, trip.getDailyBudget());
     assertThrows(IllegalArgumentException.class, () -> trip.setDailyBudget(-5));
+  }
+
+  @Test
+  void getMemberDailyBudgets() {
+    assertEquals(200, trip.getDailyBudget("tamima"));
+
+    trip.addMember("amelia");
+
+    assertEquals(100, trip.getDailyBudget("amelia"));
+
+    trip.setDailyBudget("tamima", 150);
+
+    assertEquals(150, trip.getDailyBudget("tamima"));
+    assertThrows(IllegalArgumentException.class,
+        () -> trip.getDailyBudget("stranger"));
+  }
+
+  @Test
+  void getMemberDailyBudgetForDate() {
+    trip.addMember("amelia");
+
+    assertEquals(100, trip.getDailyBudget("amelia"));
+
+    trip.setDailyBudget("amelia", START, 150);
+
+    assertEquals(150, trip.getDailyBudget("amelia", START));
+    assertEquals(100, trip.getDailyBudget("amelia", END));
+    assertThrows(IllegalArgumentException.class,
+        () -> trip.getDailyBudget("amelia", START.minusDays(1)));
+  }
+
+  @Test
+  void setMemberDailyBudget() {
+    trip.addMember("amelia");
+    trip.setDailyBudget("amelia", 150);
+
+    assertEquals(150, trip.getDailyBudget("amelia"));
+    assertThrows(IllegalArgumentException.class,
+        () -> trip.setDailyBudget("stranger", 100));
+    assertThrows(IllegalArgumentException.class,
+        () -> trip.setDailyBudget("amelia", Double.POSITIVE_INFINITY));
+  }
+
+  @Test
+  void setMemberDailyBudgetForDate() {
+    trip.addMember("amelia");
+    trip.setDailyBudget("amelia", START, 150);
+
+    assertEquals(150, trip.getDailyBudget("amelia", START));
+    assertTrue(trip.hasDailyBudget("amelia", START));
+
+    assertThrows(IllegalArgumentException.class,
+        () -> trip.setDailyBudget("stranger", START, 100));
+    assertThrows(IllegalArgumentException.class,
+        () -> trip.setDailyBudget("amelia", START.minusDays(1), 100));
+  }
+
+  @Test
+  void hasDailyBudget() {
+    assertFalse(trip.hasDailyBudget("tamima", START));
+
+    trip.setDailyBudget("tamima", START, 150);
+
+    assertTrue(trip.hasDailyBudget("tamima", START));
+    assertFalse(trip.hasDailyBudget("tamima", END));
+  }
+
+  @Test
+  void clearDailyBudget() {
+    trip.setDailyBudget("tamima", START, 150);
+    trip.setDailyBudget("tamima", END, 200);
+    trip.clearDailyBudget("tamima", START);
+
+    assertFalse(trip.hasDailyBudget("tamima", START));
+    assertTrue(trip.hasDailyBudget("tamima", END));
+
+    trip.clearDailyBudget("tamima", END);
+    assertFalse(trip.hasDailyBudget("tamima", END));
+    assertFalse(trip.getMemberDailyBudgetsByDate().containsKey("tamima"));
+
+    trip.clearDailyBudget("tamima", START);
   }
 
   @Test

@@ -56,7 +56,7 @@ public class TopBar extends JPanel implements LoggedInViewModelListener {
     /** Logging an expense. */
     LOG_EXPENSE("Log Expense", AddExpenseViewModel.VIEW_NAME),
     /** Logging a savings contribution. */
-    LOG_CONTRIBUTION("Log Contribution", LogContributionViewModel.VIEW_NAME),
+    LOG_CONTRIBUTION("Savings", LogContributionViewModel.VIEW_NAME),
     /** Suggesting and voting on activity ideas. */
     ACTIVITIES("Activities", ActivitiesViewModel.VIEW_NAME),
     /** Logging out. It sits on the right and is never highlighted. */
