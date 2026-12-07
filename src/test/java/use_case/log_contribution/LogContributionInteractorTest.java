@@ -99,6 +99,10 @@ public class LogContributionInteractorTest {
         return memberTrips;
     }
 
+    public void setCurrentTripId(String currentTripId) {
+      this.currentTripId = currentTripId;
+    }
+
     @Override
     public void saveContribution(Contribution contribution) {
         contributions.add(contribution);
@@ -144,6 +148,8 @@ public class LogContributionInteractorTest {
       this.errorMessage = error;
     }
   }
+
+  // execute() tests
   @Test
   void successFirstContribution() {
 
@@ -295,6 +301,7 @@ public class LogContributionInteractorTest {
             "2000.0");
 
     interactor.execute(inputData);
+    // case when group goal is not reached and contribution is saved
     assertFalse(presenter.outputData.isGroupGoalReached());
     assertTrue(trip.hasSavingsGoal("alice"));
     assertNotNull(presenter.outputData);
@@ -302,25 +309,37 @@ public class LogContributionInteractorTest {
   }
 
   @Test
-  void failureInvalidAmount() {
+  void failureNotAMember() {
+    userDataAccessObject.currentUsername = "bob";
     LogContributionInputData inputData =
         new LogContributionInputData(
             "trip1",
-            "-450.25",
+            "450.25",
             "2026-11-17",
-            "2000.0");
+            "2000");
 
     interactor.execute(inputData);
 
-    // check that the contribution was not saved
-    assertEquals(0, tripDataAccessObject.contributions.size());
-
-    // check that the savings goal was not recorded
-    assertFalse(trip.hasSavingsGoal("alice"));
-
-    // check that the interactor produced a fail response
+    assertEquals("You are not a member of this trip", presenter.errorMessage);
+    assertFalse(trip.hasSavingsGoal("bob"));
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+  }
+
+  @Test
+  void failureNullMember() {
+    userDataAccessObject.currentUsername = null;
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            "trip1",
+            "450.25",
+            "2026-11-17",
+            "2000");
+
+    interactor.execute(inputData);
+
+    assertEquals("You are not a member of this trip", presenter.errorMessage);
+    assertFalse(trip.hasSavingsGoal(null));
+    assertNull(presenter.outputData);
   }
 
   @Test
@@ -342,7 +361,24 @@ public class LogContributionInteractorTest {
 
     // check that the interactor produced a fail response
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("Enter a savings goal first", presenter.errorMessage);
+  }
+
+  @Test
+  void failureNullGoal() {
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            "trip1",
+            "450.25",
+            "2026-11-17",
+            null);
+
+    interactor.execute(inputData);
+
+    assertEquals(0, tripDataAccessObject.contributions.size());
+    assertFalse(trip.hasSavingsGoal("alice"));
+    assertNull(presenter.outputData);
+    assertEquals("Enter a savings goal first", presenter.errorMessage);
   }
 
   @Test
@@ -353,11 +389,30 @@ public class LogContributionInteractorTest {
             "",
             "2026-11-17",
             "2000.0");
+
     interactor.execute(inputData);
+
     assertEquals(0, tripDataAccessObject.contributions.size());
     assertFalse(trip.hasSavingsGoal("alice"));
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("Enter an amount first", presenter.errorMessage);
+  }
+
+  @Test
+  void failureNullAmount() {
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            "trip1",
+            null,
+            "2026-11-17",
+            "2000.0");
+
+    interactor.execute(inputData);
+
+    assertEquals(0, tripDataAccessObject.contributions.size());
+    assertFalse(trip.hasSavingsGoal("alice"));
+    assertNull(presenter.outputData);
+    assertEquals("Enter an amount first", presenter.errorMessage);
   }
 
   @Test
@@ -368,11 +423,30 @@ public class LogContributionInteractorTest {
             "450",
             "",
             "2000.0");
+
     interactor.execute(inputData);
+
     assertEquals(0, tripDataAccessObject.contributions.size());
     assertFalse(trip.hasSavingsGoal("alice"));
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("Enter a date first", presenter.errorMessage);
+  }
+
+  @Test
+  void failureNullDate() {
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            "trip1",
+            "450",
+            null,
+            "2000.0");
+
+    interactor.execute(inputData);
+
+    assertEquals(0, tripDataAccessObject.contributions.size());
+    assertFalse(trip.hasSavingsGoal("alice"));
+    assertNull(presenter.outputData);
+    assertEquals("Enter a date first", presenter.errorMessage);
   }
 
   @Test
@@ -383,11 +457,82 @@ public class LogContributionInteractorTest {
             "450.0",
             "2026-11-17",
             "2000.0");
+
     interactor.execute(inputData);
+
     assertEquals(0, tripDataAccessObject.contributions.size());
     assertFalse(trip.hasSavingsGoal("alice"));
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("No trip is currently open", presenter.errorMessage);
+  }
+
+  @Test
+  void failureNullTrip() {
+    tripDataAccessObject.setCurrentTripId(null);
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            null,
+            "450.0",
+            "2026-11-17",
+            "2000.0");
+
+    interactor.execute(inputData);
+
+    assertEquals(0, tripDataAccessObject.contributions.size());
+    assertFalse(trip.hasSavingsGoal("alice"));
+    assertNull(presenter.outputData);
+    assertEquals("No trip is currently open", presenter.errorMessage);
+  }
+
+  @Test
+  void failureNonNumericSavingsGoal() {
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            "trip1",
+            "450",
+            "2026-11-17",
+            "abc");
+
+    interactor.execute(inputData);
+
+    assertEquals(0, tripDataAccessObject.contributions.size());
+    assertFalse(trip.hasSavingsGoal("alice"));
+    assertNull(presenter.outputData);
+    assertEquals("Savings goal must be a number", presenter.errorMessage);
+  }
+
+  @Test
+  void failureZeroSavingsGoal() {
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            "trip1",
+            "450",
+            "2026-11-17",
+            "0");
+
+    interactor.execute(inputData);
+
+    assertEquals(0, tripDataAccessObject.contributions.size());
+    assertFalse(trip.hasSavingsGoal("alice"));
+    assertNull(presenter.outputData);
+    assertEquals("Savings goal must be greater than 0", presenter.errorMessage);
+  }
+
+  @Test
+  void failureInfiniteSavingsGoal() {
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            "trip1",
+            "450",
+            "2026-11-17",
+            "Infinity");
+
+    interactor.execute(inputData);
+
+    assertEquals(0, tripDataAccessObject.contributions.size());
+    assertFalse(trip.hasSavingsGoal("alice"));
+    assertNull(presenter.outputData);
+    assertEquals("Savings goal must be greater than 0", presenter.errorMessage);
   }
 
   @Test
@@ -402,7 +547,21 @@ public class LogContributionInteractorTest {
     assertEquals(0, tripDataAccessObject.contributions.size());
     assertFalse(trip.hasSavingsGoal("alice"));
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("Amount must be greater than 0", presenter.errorMessage);
+  }
+
+  @Test
+  void failureInifiniteAmount() {
+    LogContributionInputData inputData =
+        new LogContributionInputData(
+            "trip1",
+            "Infinity",
+            "2026-11-17",
+            "2000.0");
+    interactor.execute(inputData);
+    assertEquals(0, tripDataAccessObject.contributions.size());
+    assertFalse(trip.hasSavingsGoal("alice"));
+    assertNull(presenter.outputData);
   }
 
   @Test
@@ -417,7 +576,7 @@ public class LogContributionInteractorTest {
     assertEquals(0, tripDataAccessObject.contributions.size());
     assertFalse(trip.hasSavingsGoal("alice"));
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("Amount must be a number", presenter.errorMessage);
   }
 
   @Test
@@ -432,7 +591,7 @@ public class LogContributionInteractorTest {
     assertEquals(0, tripDataAccessObject.contributions.size());
     assertFalse(trip.hasSavingsGoal("alice"));
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("Date must be in YYYY-MM-DD format", presenter.errorMessage);
   }
 
   @Test
@@ -447,7 +606,7 @@ public class LogContributionInteractorTest {
     assertEquals(0, tripDataAccessObject.contributions.size());
     assertFalse(trip.hasSavingsGoal("alice"));
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("Savings are for before the trip starts", presenter.errorMessage);
   }
 
   @Test
@@ -469,37 +628,7 @@ public class LogContributionInteractorTest {
 
     // check that the interactor produced a fail response
     assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
-  }
-
-  @Test
-  void failureNonNumericSavingsGoal() {
-    LogContributionInputData inputData =
-        new LogContributionInputData(
-            "trip1",
-            "450.0",
-            "2027-02-17",
-            "abc");
-    interactor.execute(inputData);
-    assertEquals(0, tripDataAccessObject.contributions.size());
-    assertFalse(trip.hasSavingsGoal("alice"));
-    assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
-  }
-
-  @Test
-  void failureZeroSavingsGoal() {
-    LogContributionInputData inputData =
-        new LogContributionInputData(
-            "trip1",
-            "450.0",
-            "2027-02-17",
-            "0");
-    interactor.execute(inputData);
-    assertEquals(0, tripDataAccessObject.contributions.size());
-    assertFalse(trip.hasSavingsGoal("alice"));
-    assertNull(presenter.outputData);
-    assertNotNull(presenter.errorMessage);
+    assertEquals("Savings are for before the trip starts", presenter.errorMessage);
   }
 
   // Open Tests
@@ -547,7 +676,7 @@ public class LogContributionInteractorTest {
     assertEquals(secondTrip.getId(), presenter.trips.get(0).getId());
   }
 
-  // Select Trip Tests
+  // selectTrip() Tests
   @Test
   void failureSelectTripNotFound() {
     interactor.selectTrip("trip2");
@@ -576,6 +705,16 @@ public class LogContributionInteractorTest {
     interactor.selectTrip("trip1");
     assertNotNull(presenter.outputData);
     assertNull(presenter.errorMessage);
+  }
+
+  // buildOutputData tests
+  @Test
+  void successSelectTripWithNoContributions() {
+    trip.setSavingsGoal("alice", 2000);
+    interactor.selectTrip("trip1");
+
+    assertNotNull(presenter.outputData);
+    assertFalse(presenter.outputData.isOnTrack());
   }
 
 }

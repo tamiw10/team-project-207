@@ -2,10 +2,10 @@ package view;
 
 import interface_adapter.ViewManagerModel;
 import interface_adapter.log_contribution.LogContributionController;
+import interface_adapter.log_contribution.LogContributionViewModelListener;
 import interface_adapter.log_contribution.LogContributionViewModelState;
 import interface_adapter.log_contribution.LogContributionViewModelTripChoice;
 import interface_adapter.log_contribution.LogContributionViewModel;
-import interface_adapter.log_contribution.LogContributionViewModelListener;
 import interface_adapter.logged_in.LoggedInViewModel;
 import java.awt.BorderLayout;
 import java.awt.Color;

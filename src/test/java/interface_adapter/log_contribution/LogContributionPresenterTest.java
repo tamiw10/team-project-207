@@ -70,6 +70,61 @@ public class LogContributionPresenterTest {
   }
 
   @Test
+  void successPrepareTripUserGoalReached() {
+    LogContributionOutputData outputData = new LogContributionOutputData(
+        "trip1",
+        "Japan Trip",
+        "CAD",
+        true,
+        100.0,
+        100.0,
+        1,
+        0.0,
+        100.0,
+        true,
+        100.0,
+        100.0,
+        true,
+        true,
+        100,
+        100);
+
+    logContributionPresenter.prepareTripView(outputData);
+    LogContributionViewModelState state = logContributionViewModel.getState();
+
+    assertEquals("", state.getWeeklyRequired());
+    assertEquals("", state.getWeeklyPace());
+  }
+
+  @Test
+  void successPrepareTripNoSavingsGoal() {
+    LogContributionOutputData outputData = new LogContributionOutputData(
+        "trip1",
+        "Japan Trip",
+        "CAD",
+        false,
+        0,
+        0,
+        1,
+        0.0,
+        100.0,
+        false,
+        0,
+        0,
+        false,
+        false,
+        0,
+        0);
+
+    logContributionPresenter.prepareTripView(outputData);
+    LogContributionViewModelState state = logContributionViewModel.getState();
+
+    assertFalse(outputData.isHasSavingsGoal());
+    assertEquals("", state.getWeeklyRequired());
+    assertEquals("", state.getWeeklyPace());
+  }
+
+  @Test
   void successPrepareSuccessView() {
     LogContributionOutputData outputData = new LogContributionOutputData(
         "trip1",
@@ -98,6 +153,33 @@ public class LogContributionPresenterTest {
     assertEquals("Contribution Saved", state.getStatusMessage());
     assertFalse(state.isError());
     assertFalse(state.isClearForm());
+  }
+
+  @Test
+  void successPrepareSuccessUserGoalReached() {
+    LogContributionOutputData outputData = new LogContributionOutputData(
+        "trip1",
+        "Japan Trip",
+        "CAD",
+        true,
+        100.0,
+        100.0,
+        1,
+        0.0,
+        100.0,
+        true,
+        100.0,
+        100.0,
+        true,
+        true,
+        100,
+        100);
+
+    logContributionPresenter.prepareSuccessView(outputData);
+    LogContributionViewModelState state = logContributionViewModel.getState();
+
+    assertEquals("", state.getWeeklyRequired());
+    assertEquals("", state.getWeeklyPace());
   }
 
   @Test

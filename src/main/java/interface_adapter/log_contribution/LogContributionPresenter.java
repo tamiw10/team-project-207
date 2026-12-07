@@ -34,7 +34,8 @@ public class LogContributionPresenter implements LogContributionOutputBoundary {
           trip.getId(),
           trip.toString()));
     }
-    LogContributionViewModelState logContributionViewModelState = logContributionViewModel.getState();
+    LogContributionViewModelState logContributionViewModelState
+        = logContributionViewModel.getState();
     logContributionViewModelState.setTrips(choices);
 
     if (trips.isEmpty()) {
