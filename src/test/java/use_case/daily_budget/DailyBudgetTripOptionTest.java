@@ -10,8 +10,8 @@ class DailyBudgetTripOptionTest {
   void exposesItsTripDetailsAndDisplayLabel() {
     final LocalDate start = LocalDate.of(2027, 2, 13);
     final LocalDate end = LocalDate.of(2027, 2, 19);
-    final DailyBudgetTripOption option =
-        new DailyBudgetTripOption("tokyo", "Tokyo — Japan", start, end);
+    final DailyBudgetTripOptionOutputData option =
+        new DailyBudgetTripOptionOutputData("tokyo", "Tokyo — Japan", start, end);
 
     assertEquals("tokyo", option.getId());
     assertEquals(start, option.getStart());
