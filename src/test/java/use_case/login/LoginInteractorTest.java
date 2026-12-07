@@ -112,4 +112,30 @@ class LoginInteractorTest {
     LoginInputBoundary interactor = new LoginInteractor(userRepository, failurePresenter);
     interactor.execute(inputData);
   }
+
+  @Test
+  void switchToSignUpViewTellsThePresenter() {
+    boolean[] switched = new boolean[1];
+    LoginOutputBoundary presenter =
+        new LoginOutputBoundary() {
+          @Override
+          public void prepareSuccessView(LoginOutputData user) {
+            fail("Use case success is unexpected.");
+          }
+
+          @Override
+          public void prepareFailView(String error) {
+            fail("Use case failure is unexpected.");
+          }
+
+          @Override
+          public void switchToSignUpView() {
+            switched[0] = true;
+          }
+        };
+
+    new LoginInteractor(new InMemoryUserDataAccessObject(), presenter).switchToSignUpView();
+
+    assertTrue(switched[0]);
+  }
 }

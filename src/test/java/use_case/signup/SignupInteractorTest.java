@@ -149,4 +149,31 @@ class SignupInteractorTest {
     assertEquals(expectedError, error[0]);
     assertFalse(userRepository.existsByName(inputData.getUsername()));
   }
+
+  @Test
+  void switchToLoginViewTellsThePresenter() {
+    boolean[] switched = new boolean[1];
+    SignupOutputBoundary presenter =
+        new SignupOutputBoundary() {
+          @Override
+          public void prepareSuccessView(SignupOutputData user) {
+            fail("Use case success is unexpected.");
+          }
+
+          @Override
+          public void prepareFailView(String error) {
+            fail("Use case failure is unexpected.");
+          }
+
+          @Override
+          public void switchToLoginView() {
+            switched[0] = true;
+          }
+        };
+
+    new SignupInteractor(new InMemoryUserDataAccessObject(), presenter, new UserFactory())
+        .switchToLoginView();
+
+    assertTrue(switched[0]);
+  }
 }
