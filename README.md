@@ -37,7 +37,7 @@ A **user** signs up with a username and password. A user can create a **trip** b
 1. **Create and share a trip.** As a group trip organizer, I want to create a trip and invite my friends to it at the same time, so that we can all plan and track the same trip together.
 2. **Save up together.** As a trip member, I want to log what I put aside and be told whether I am saving fast enough, so that I reach my savings goal before the trip starts.
 3. **Log spending in any currency.** As a traveller, I want to log what I spend in whatever currency I paid in, so that the group has one record of spending in our home currency.
-4. **Stay on budget each day.** As a traveller, I want to see how much our group can still spend today so we can cut back if our current spending pace would put us over our trip budget.
+4. **Stay on budget each day.** As a traveller, I want to see how much I can still spend today so I can cut back if my current spending pace would put me over my trip budget.
 5. **Decide what to do.** As a trip member, I want to suggest activity ideas for each day and spend my votes on them, so that we spend our time on what the group wants most.
 
 ---
@@ -201,40 +201,44 @@ These apply to every use case below, so they are stated once here.
 
 * The user is a member of the trip and is viewing it.
 
-**Trigger:** The user asks to see how spending compares with the budget for a day of the trip.
+**Trigger:** The user asks to see how their spending compares with their budget for a day of the trip.
 
-**Success outcome:** The user sees how much the group may spend that day, how much was spent, how much is left, what the spending was on, and whether the trip as a whole is heading over budget.
+**Success outcome:** The user sees how much they may spend that day, how much was spent, how much is left, what the spending was on, and whether their spending for the trip as a whole is heading over budget.
 
 **Main success scenario:**
 
 1. The user asks for the budget summary and chooses a day of the trip.
 2. The system adds up that day's expenses in the trip's home currency.
-3. The system works out what the group may spend that day: the daily budget, plus whatever was left unspent on every earlier day of the trip, minus whatever was overspent.
+3. The system works out what the user may spend that day: the daily budget, plus whatever was left unspent on every earlier day of the trip, minus whatever was overspent.
 4. The system works out how much is left for the day.
-5. The system works out the projected cost of the whole trip: the average spent per day over the days from the first day of the trip up to and including the chosen day, times the number of days in the whole trip. It compares this with the trip's total budget (daily budget times number of days in the trip).
+5. The system works out the projected cost of the whole trip: the average spent per day over the days from the first day of the trip up to and including the chosen day, times the number of days in the whole trip. It divides each expense by the number of people on the trip for each individual's expense of the day and compares this with the user's total budget (daily budget times number of days in the trip).
 6. The system shows the amount spent, the amount allowed, the amount left, the spending by category, and the projected cost against the total budget.
 
 **Extensions:**
 
-* **1a.** The user is not a member of the chosen trip, or no trip was chosen.
+- **1a.** The user is not a member of the chosen trip, or no trip was chosen.
   1. The system asks the user to choose a trip they belong to and shows nothing new.
-* **1b.** The chosen day is not within the trip.
+- **1b.** The chosen day is not within the trip.
   1. The system asks the user to choose a day within the trip.
-* **2a.** No expenses were logged that day.
-  1. The system treats the day as nothing spent.
-* **3a.** The chosen day is the first day of the trip.
-  1. The system allows exactly the daily budget, with nothing carried over.
-* **4a.** The group spent more than the day's allowance.
-  1. The system shows how much over the group is and makes this stand out.
-* **5a.** The projected cost is more than the total budget.
-  1. The system shows a warning with the amount the trip is projected to go over.
-* **6a.** The user changes the daily budget.
+- **2a.** No expenses were logged that day.
+  1. The system treats the user's allocated share as nothing spent.
+- **2b.** No contributions were logged for the trip.
+  1. The system shows zero shared contributions per member.
+- **3a.** The chosen day is the first day of the trip.
+  1. The system starts with that day's budget and carries over nothing from earlier days.
+- **4a.** The user's allocated share of expenses is more than their allowance.
+  1. The system shows how much the user is over budget and makes this stand out.
+- **5a.** The projected cost is more than the user's total trip budget.
+  1. The system shows a warning with the amount the user is projected to go over.
+- **6a.** The user changes their budget for the selected day.
   1. The user provides the new amount.
   2. The system checks that it is a number and not negative.
-  3. The system saves the new daily budget, which applies to every day of the trip, including earlier days.
-  4. The system repeats steps 3 to 6 with the new budget.
-  * **6a.2a.** The amount is not a number or is negative.
-    1. The system explains the problem and keeps the current budget.
+  3. The system saves the budget for this user and this day only. Other members' budgets and the user's budgets for other days are unchanged.
+  4. The system recalculates the summary using the updated budget.
+     - **6a.1a.** The amount has more than two decimal places.
+       1. The system rounds it to the nearest cent.
+     - **6a.2a.** The amount is not a number or is negative.
+       1. The system explains the problem and keeps the current budget.
 
 ### Use Case 5: Suggest and vote on activity ideas
 
@@ -337,7 +341,7 @@ Small supporting screens are needed to run these but are not use cases that anyo
 ## Entities
 
 A class diagram is in [`docs/diagrams/entities.puml`](docs/diagrams/entities.puml).  
-The entities were designed before the use cases. During implementation, `Trip` gained per-member and per-day daily budgets for Use Case 4.
+The entities were designed before the use cases and did not change during implementation.
 
 ### User
 - **Instance variables:** `name: String`, `password: String`
