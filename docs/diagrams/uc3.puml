@@ -15,10 +15,11 @@ AddExpenseView -> LogExpenseController : execute(description, amount,\ncurrency,
 LogExpenseController -> LogExpenseInteractor : execute(LogExpenseInputData)
 LogExpenseInteractor -> DAO : getTrip(tripId)
 DAO --> LogExpenseInteractor : trip
+LogExpenseInteractor -> LogExpenseInteractor : check description, amount,\ndate, payer, currency, category
 LogExpenseInteractor -> FX : getRate(currency, homeCurrency)
 FX --> LogExpenseInteractor : rate
 
-alt a check fails
+alt a check fails, or the rate is unavailable
   LogExpenseInteractor -> LogExpensePresenter : prepareFailView(message)
   LogExpensePresenter -> AddExpenseViewModel : set error message,\nnotifyStateChanged()
   AddExpenseViewModel --> AddExpenseView : property change (observer)

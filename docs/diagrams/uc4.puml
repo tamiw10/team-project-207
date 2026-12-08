@@ -22,10 +22,12 @@ alt not a member, or date outside the trip
   DailyBudgetView --> User : shows the error
 else valid trip and day
   DailyBudgetInteractor -> DAO : setCurrentTripId(tripId)
+  DailyBudgetInteractor -> DAO : getContributions(tripId)
+  DAO --> DailyBudgetInteractor : the group's contributions
   DailyBudgetInteractor -> DAO : getExpenses(tripId)
   DAO --> DailyBudgetInteractor : expenses
-  DailyBudgetInteractor -> DailyBudgetInteractor : work out carry-over, spent today,\ncategories, projected trip cost
-  DailyBudgetInteractor -> DailyBudgetPresenter : showSummary(DailyBudgetOutputData)
+  DailyBudgetInteractor -> DailyBudgetInteractor : work out carry-over, spent today,\ncategories, average saved, projected trip cost
+  DailyBudgetInteractor -> DailyBudgetPresenter : showSummary(DailyBudgetOutputData, budgetUpdated = false)
   DailyBudgetPresenter -> DailyBudgetViewModel : set formatted summary,\nnotifyStateChanged()
   DailyBudgetViewModel --> DailyBudgetView : property change (observer)
   DailyBudgetView --> User : shows today's budget and the trip forecast
