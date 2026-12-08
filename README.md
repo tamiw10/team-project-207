@@ -337,7 +337,7 @@ Small supporting screens are needed to run these but are not use cases that anyo
 ## Entities
 
 A class diagram is in [`docs/diagrams/entities.puml`](docs/diagrams/entities.puml).  
-The entities were designed before the use cases and did not change during implementation.
+The entities were designed before the use cases. During implementation, `Trip` gained per-member and per-day daily budgets for Use Case 4.
 
 ### User
 - **Instance variables:** `name: String`, `password: String`
