@@ -22,6 +22,8 @@ class Trip {
   - ownerUsername : String
   - memberUsernames : List<String>
   - savingsGoals : Map<String, Double>
+  - memberDailyBudgets : Map<String, Double>
+  - memberDailyBudgetsByDate : Map<String, Map<LocalDate, Double>>
   + addMember(username : String) : boolean
   + hasMember(username : String) : boolean
   + containsDate(date : LocalDate) : boolean
@@ -29,7 +31,14 @@ class Trip {
   + getDates() : List<LocalDate>
   + getTotalBudget() : double
   + setDailyBudget(amount : double)
+  + getDailyBudget(username : String) : double
+  + getDailyBudget(username : String, date : LocalDate) : double
+  + setDailyBudget(username : String, amount : double)
+  + setDailyBudget(username : String, date : LocalDate, amount : double)
+  + hasDailyBudget(username : String, date : LocalDate) : boolean
+  + clearDailyBudget(username : String, date : LocalDate)
   + setSavingsGoal(username : String, amount : double)
+  + hasSavingsGoal(username : String) : boolean
   + getSavingsGoal(username : String) : double
   + getTotalSavingsGoal() : double
 }
@@ -62,6 +71,8 @@ enum ExpenseCategory {
   ACTIVITY
   SHOPPING
   OTHER
+  - displayName : String
+  + getDisplayName() : String
 }
 
 class ActivityIdea {
